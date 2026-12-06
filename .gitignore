@@ -27,6 +27,7 @@ storage/*
 
 # Logs & OS Files
 *.log
+*.tsbuildinfo
 npm-debug.log*
 .DS_Store
 Thumbs.db

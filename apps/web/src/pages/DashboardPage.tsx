@@ -21,10 +21,9 @@ import {
   YAxis,
 } from 'recharts';
 import { Badge, Card, StatCard } from '../components/ui/Primitives';
+import { useWorkspace } from '../context/WorkspaceContext';
 import {
   PREVIEW_ACTIVITY,
-  PREVIEW_CONVERSATIONS,
-  PREVIEW_DOCUMENTS,
   PREVIEW_KPIS,
   SYSTEM_HEALTH_COMPONENTS,
 } from '../data/previewData';
@@ -37,6 +36,7 @@ const QUICK_PROMPTS = [
 
 export const DashboardPage: React.FC = () => {
   const navigate = useNavigate();
+  const { documents, conversations, setActiveConversationId } = useWorkspace();
   const [quickQuestion, setQuickQuestion] = useState('');
 
   const handleQuickAsk = (e: React.FormEvent) => {
@@ -266,7 +266,7 @@ export const DashboardPage: React.FC = () => {
           </div>
 
           <div className="space-y-2.5">
-            {PREVIEW_DOCUMENTS.map((doc) => (
+            {documents.slice(0, 4).map((doc) => (
               <div
                 key={doc.id}
                 className="flex items-center justify-between gap-3 rounded-xl border border-cogniva-border bg-cogniva-cardAlt/50 px-3.5 py-3 transition hover:border-cogniva-secondary/35"
@@ -308,11 +308,14 @@ export const DashboardPage: React.FC = () => {
           </div>
 
           <div className="space-y-2.5">
-            {PREVIEW_CONVERSATIONS.map((conv) => (
+            {conversations.slice(0, 4).map((conv) => (
               <button
                 key={conv.id}
                 type="button"
-                onClick={() => navigate('/chat', { state: { initialPrompt: conv.title } })}
+                onClick={() => {
+                  setActiveConversationId(conv.id);
+                  navigate('/chat');
+                }}
                 className="flex w-full items-center justify-between gap-3 rounded-xl border border-cogniva-border bg-cogniva-cardAlt/50 px-3.5 py-3 text-left transition hover:border-cogniva-secondary/40"
               >
                 <div className="min-w-0">

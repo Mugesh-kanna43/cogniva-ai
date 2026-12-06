@@ -8,7 +8,9 @@ describe('Cogniva AI Web App Foundation', () => {
     render(<App />);
     expect(screen.getByText(/Transform Documents/i)).toBeInTheDocument();
     expect(screen.getByText(/Into Intelligence\./i)).toBeInTheDocument();
-    expect(screen.getByRole('link', { name: /Launch Dashboard Preview/i })).toBeInTheDocument();
+    expect(
+      screen.getByRole('link', { name: /Launch Dashboard Preview/i })
+    ).toBeInTheDocument();
   });
 
   it('validates Auth form input before navigating', () => {
@@ -25,5 +27,59 @@ describe('Cogniva AI Web App Foundation', () => {
     expect(screen.getByText('Total Documents')).toBeInTheDocument();
     expect(screen.getByText('Questions Asked')).toBeInTheDocument();
     expect(screen.getByText('AI System Health')).toBeInTheDocument();
+  });
+
+  it('filters documents and validates uploads in Document Library', () => {
+    window.history.pushState({}, '', '/documents');
+    render(<App />);
+
+    expect(screen.getByText('Upload Knowledge Documents')).toBeInTheDocument();
+    expect(screen.getAllByText('Enterprise_Security_Policy_v3.pdf').length).toBeGreaterThan(0);
+
+    const filterInput = screen.getByPlaceholderText(
+      /Search documents by name, topic, or collection/i
+    );
+    fireEvent.change(filterInput, { target: { value: 'Gateway' } });
+    expect(screen.getByText('Q4_API_Gateway_Notes.txt')).toBeInTheDocument();
+    expect(screen.queryByText('Product_Onboarding_Handbook.docx')).not.toBeInTheDocument();
+
+    fireEvent.change(filterInput, { target: { value: '' } });
+
+    const fileInput = screen.getByLabelText('Upload document files');
+    const validFile = new File(['hello cogniva'], 'Research_Notes.txt', {
+      type: 'text/plain',
+    });
+    fireEvent.change(fileInput, { target: { files: [validFile] } });
+    expect(screen.getByText('Research_Notes.txt')).toBeInTheDocument();
+
+    const invalidFile = new File(['bad'], 'malware.exe', {
+      type: 'application/octet-stream',
+    });
+    fireEvent.change(fileInput, { target: { files: [invalidFile] } });
+    expect(screen.getByText(/Unsupported file "malware\.exe"/i)).toBeInTheDocument();
+  });
+
+  it('renders Ask AI answers with Sources panel and handles new queries', () => {
+    window.history.pushState({}, '', '/chat');
+    render(<App />);
+
+    expect(screen.getByText('AI Answer')).toBeInTheDocument();
+    expect(screen.getByRole('heading', { name: 'Sources' })).toBeInTheDocument();
+    expect(screen.getByText(/Page 12/i)).toBeInTheDocument();
+
+    const textarea = screen.getByPlaceholderText(
+      /Ask a question about your uploaded documents/i
+    );
+    fireEvent.change(textarea, {
+      target: { value: 'Tell me about onboarding SLA provisioning' },
+    });
+    fireEvent.submit(textarea.closest('form')!);
+
+    expect(
+      screen.getByText('Tell me about onboarding SLA provisioning')
+    ).toBeInTheDocument();
+    expect(
+      screen.getAllByText(/Product_Onboarding_Handbook\.docx/i).length
+    ).toBeGreaterThan(0);
   });
 });

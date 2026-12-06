@@ -46,3 +46,19 @@
   - Added root `package.json` to prevent Vitest parent-directory lookup from probing outside the workspace.
   - Specified explicit `types` in `tsconfig.app.json` (`["vite/client"]`) and `tsconfig.node.json` (`[]`) to resolve `TS2688`.
 - **Next Step:** Build interactive Module 4 (Document Library) and Module 5 (Ask AI with Sources Drawer), and connect a GitHub remote repository for pushing commits.
+
+---
+
+## Entry 003 — Phase 1 (Step 2): Document Library (Module 4) & Ask AI + Sources Panel (Module 5)
+- **Date:** 2026-12-06
+- **Phase:** Phase 1 — Web Frontend Foundation
+- **Actions Performed:**
+  1. Connected GitHub remote `https://github.com/Mugesh-kanna43/cogniva-ai.git`, merged initial remote commit, and pushed `main`.
+  2. Added shared React workspace state (`apps/web/src/context/WorkspaceContext.tsx`) and expanded types/preview data (`src/types/cogniva.ts`, `src/data/previewData.ts`).
+  3. Built Module 4 (`apps/web/src/pages/DocumentsPage.tsx`): drag-and-drop PDF/DOCX/TXT uploader with type & 25 MB validation, search, file-type & collection filters, collection assignment, delete confirmation, and document preview drawer.
+  4. Built Module 5 (`apps/web/src/pages/AskAIPage.tsx`): Ask AI prompt composer with Focus collection selector, conversation history pills, New Chat, structured AI Answer cards with key points, Copy & Good/Not Useful feedback buttons, right-hand Sources panel (Response time, Sources count, Confidence, numbered page-cited excerpts), and follow-up question chips.
+  5. Updated `DashboardPage.tsx` and `App.tsx` to share live workspace state and added `*.tsbuildinfo` to `.gitignore`.
+- **Tests Executed & Results:**
+  - `npm test` (`vitest run`): **5 passed / 5 total** (`apps/web/src/App.test.tsx`).
+  - `npm run build` (`tsc -b && vite build`): **Passed** (`dist/` built in 14.56s).
+- **Next Step:** Build Module 6 (Research Workspace), Module 7 (Collections), Module 8 (Analytics), and Module 10 (Settings), then test responsiveness to complete Phase 1.

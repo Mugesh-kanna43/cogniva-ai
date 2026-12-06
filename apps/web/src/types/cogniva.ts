@@ -10,15 +10,44 @@ export interface DocumentItem {
   collection: string;
   uploadedAt: string;
   status: ProcessingStatus;
+  summary: string;
+  previewExcerpt: string;
 }
 
-export interface ConversationPreview {
+export interface CitationItem {
+  id: string;
+  documentId: string;
+  documentName: string;
+  fileType: DocumentFileType;
+  pageNumber: number;
+  collection: string;
+  excerpt: string;
+  score: number;
+}
+
+export interface ChatMessage {
+  id: string;
+  role: 'user' | 'assistant';
+  content: string;
+  timestamp: string;
+  keyPoints?: string[];
+  relatedDocs?: string[];
+  citations?: CitationItem[];
+  responseTimeSec?: number;
+  confidence?: number;
+  feedback?: 'up' | 'down' | null;
+  isGroundedMatch?: boolean;
+}
+
+export interface ConversationThread {
   id: string;
   title: string;
   collection: string;
   updatedAt: string;
   citationsCount: number;
   confidence: number;
+  messages: ChatMessage[];
+  followUps: string[];
 }
 
 export interface ActivityPoint {

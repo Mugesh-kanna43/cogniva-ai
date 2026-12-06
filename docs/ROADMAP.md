@@ -26,8 +26,8 @@
 - [x] Build App Shell (`Sidebar`, `TopHeader`, workspace switcher, responsive mobile drawer)
 - [x] Build Module 1: Landing Page & Module 2: Auth Pages (Login / Register UI)
 - [x] Build Module 3: Executive Dashboard (KPIs, Recharts activity chart, recent docs/chats, system health, quick actions)
-- [ ] Build Module 4: Document Library (drag-and-drop upload UI, search, file filters, preview drawer, metadata, status badges)
-- [ ] Build Module 5: AI Assistant (chat interface, citations right-panel, confidence & latency pills, suggested & follow-up questions)
+- [x] Build Module 4: Document Library (drag-and-drop upload UI, search, file filters, preview drawer, metadata, status badges)
+- [x] Build Module 5: AI Assistant (chat interface, citations right-panel, confidence & latency pills, suggested & follow-up questions)
 - [ ] Build Module 6: Research Workspace (multi-doc selection, comparison view, report generator UI, export modal)
 - [ ] Build Module 7: Collections, Module 8: Analytics, Module 10: Settings
 - [ ] Verify desktop & mobile-web responsiveness and run Vitest + production build (`npm run build`)
