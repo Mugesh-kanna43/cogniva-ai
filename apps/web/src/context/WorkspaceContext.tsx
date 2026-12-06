@@ -1,20 +1,37 @@
 import React, { createContext, useContext, useState } from 'react';
 import {
+  DEFAULT_AI_SETTINGS,
   PREVIEW_COLLECTIONS,
   PREVIEW_CONVERSATIONS,
   PREVIEW_DOCUMENTS,
+  PREVIEW_RESEARCH_REPORTS,
+  PREVIEW_USER,
 } from '../data/previewData';
 import type {
+  AISettings,
   ChatMessage,
   CitationItem,
   ConversationThread,
   DocumentFileType,
   DocumentItem,
+  ResearchReport,
 } from '../types/cogniva';
 
+interface UserProfileState {
+  name: string;
+  role: string;
+  email: string;
+  initials: string;
+}
+
 interface WorkspaceContextValue {
+  userProfile: UserProfileState;
+  updateUserProfile: (patch: Partial<UserProfileState>) => void;
+  aiSettings: AISettings;
+  updateAISettings: (patch: Partial<AISettings>) => void;
   documents: DocumentItem[];
   collections: string[];
+  createCollection: (name: string) => { ok: boolean; error?: string };
   conversations: ConversationThread[];
   activeConversationId: string;
   setActiveConversationId: (id: string) => void;
@@ -28,6 +45,12 @@ interface WorkspaceContextValue {
     messageId: string,
     feedback: 'up' | 'down'
   ) => void;
+  researchReports: ResearchReport[];
+  generateResearchReport: (
+    topic: string,
+    documentIds: string[],
+    mode: 'synthesis' | 'comparison'
+  ) => { ok: boolean; report?: ResearchReport; error?: string };
 }
 
 const WorkspaceContext = createContext<WorkspaceContextValue | null>(null);
@@ -136,14 +159,52 @@ function buildPreviewReply(
 export const WorkspaceProvider: React.FC<{ children: React.ReactNode }> = ({
   children,
 }) => {
+  const [userProfile, setUserProfile] = useState<UserProfileState>(PREVIEW_USER);
+  const [aiSettings, setAISettings] = useState<AISettings>(DEFAULT_AI_SETTINGS);
   const [documents, setDocuments] = useState<DocumentItem[]>(PREVIEW_DOCUMENTS);
-  const [collections] = useState<string[]>(PREVIEW_COLLECTIONS);
+  const [collections, setCollections] = useState<string[]>(PREVIEW_COLLECTIONS);
   const [conversations, setConversations] = useState<ConversationThread[]>(
     PREVIEW_CONVERSATIONS
   );
   const [activeConversationId, setActiveConversationId] = useState<string>(
     PREVIEW_CONVERSATIONS[0].id
   );
+  const [researchReports, setResearchReports] = useState<ResearchReport[]>(
+    PREVIEW_RESEARCH_REPORTS
+  );
+
+  const updateUserProfile = (patch: Partial<UserProfileState>) => {
+    setUserProfile((prev) => {
+      const nextName = patch.name ?? prev.name;
+      const initials = nextName
+        .split(' ')
+        .filter(Boolean)
+        .slice(0, 2)
+        .map((part) => part[0]?.toUpperCase() ?? '')
+        .join('');
+      return {
+        ...prev,
+        ...patch,
+        initials: initials || prev.initials,
+      };
+    });
+  };
+
+  const updateAISettings = (patch: Partial<AISettings>) => {
+    setAISettings((prev) => ({ ...prev, ...patch }));
+  };
+
+  const createCollection = (rawName: string): { ok: boolean; error?: string } => {
+    const trimmed = rawName.trim();
+    if (trimmed.length < 2) {
+      return { ok: false, error: 'Collection name must be at least 2 characters.' };
+    }
+    if (collections.some((c) => c.toLowerCase() === trimmed.toLowerCase())) {
+      return { ok: false, error: `Collection "${trimmed}" already exists.` };
+    }
+    setCollections((prev) => [...prev, trimmed]);
+    return { ok: true };
+  };
 
   const addDocument = (
     file: File,
@@ -281,11 +342,77 @@ export const WorkspaceProvider: React.FC<{ children: React.ReactNode }> = ({
     );
   };
 
+  const generateResearchReport = (
+    topic: string,
+    documentIds: string[],
+    mode: 'synthesis' | 'comparison'
+  ): { ok: boolean; report?: ResearchReport; error?: string } => {
+    const trimmedTopic = topic.trim();
+    if (trimmedTopic.length < 4) {
+      return { ok: false, error: 'Please enter a research topic (at least 4 characters).' };
+    }
+    const selectedDocs = documents.filter((d) => documentIds.includes(d.id));
+    if (mode === 'comparison' && selectedDocs.length < 2) {
+      return {
+        ok: false,
+        error: 'Select at least 2 documents to run Document Comparison.',
+      };
+    }
+    if (selectedDocs.length === 0) {
+      return { ok: false, error: 'Select at least 1 document for research.' };
+    }
+
+    const report: ResearchReport = {
+      id: `rep-${Date.now()}`,
+      topic: trimmedTopic,
+      mode,
+      createdAt: 'Just now',
+      documentNames: selectedDocs.map((d) => d.name),
+      executiveSummary:
+        mode === 'comparison'
+          ? `Phase 1 UI Preview comparison across ${selectedDocs.length} documents for "${trimmedTopic}". Highlights shared scope and potential policy or SLA differences.`
+          : `Phase 1 UI Preview synthesis across ${selectedDocs.length} selected document${
+              selectedDocs.length > 1 ? 's' : ''
+            } addressing "${trimmedTopic}".`,
+      findings: selectedDocs.map((doc) => `${doc.name}: ${doc.summary}`),
+      comparisonRows:
+        mode === 'comparison'
+          ? [
+              {
+                dimension: 'Primary Focus',
+                summary: selectedDocs.map((d) => `${d.name} (${d.collection})`).join(' vs. '),
+                conflictFlag: false,
+              },
+              {
+                dimension: 'Coverage Depth',
+                summary: selectedDocs
+                  .map((d) => `${d.name}: ${d.pages} pages`)
+                  .join(' • '),
+                conflictFlag: selectedDocs.some((d) => d.status !== 'Indexed'),
+              },
+            ]
+          : undefined,
+      sources: selectedDocs.map((doc, idx) => ({
+        documentName: doc.name,
+        pageNumber: Math.max(1, Math.min(doc.pages, (idx + 1) * 3)),
+        note: doc.summary,
+      })),
+    };
+
+    setResearchReports((prev) => [report, ...prev]);
+    return { ok: true, report };
+  };
+
   return (
     <WorkspaceContext.Provider
       value={{
+        userProfile,
+        updateUserProfile,
+        aiSettings,
+        updateAISettings,
         documents,
         collections,
+        createCollection,
         conversations,
         activeConversationId,
         setActiveConversationId,
@@ -295,6 +422,8 @@ export const WorkspaceProvider: React.FC<{ children: React.ReactNode }> = ({
         createNewConversation,
         askQuestion,
         setMessageFeedback,
+        researchReports,
+        generateResearchReport,
       }}
     >
       {children}

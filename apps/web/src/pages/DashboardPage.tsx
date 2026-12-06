@@ -24,7 +24,6 @@ import { Badge, Card, StatCard } from '../components/ui/Primitives';
 import { useWorkspace } from '../context/WorkspaceContext';
 import {
   PREVIEW_ACTIVITY,
-  PREVIEW_KPIS,
   SYSTEM_HEALTH_COMPONENTS,
 } from '../data/previewData';
 
@@ -36,7 +35,13 @@ const QUICK_PROMPTS = [
 
 export const DashboardPage: React.FC = () => {
   const navigate = useNavigate();
-  const { documents, conversations, setActiveConversationId } = useWorkspace();
+  const {
+    documents,
+    collections,
+    conversations,
+    researchReports,
+    setActiveConversationId,
+  } = useWorkspace();
   const [quickQuestion, setQuickQuestion] = useState('');
 
   const handleQuickAsk = (e: React.FormEvent) => {
@@ -101,28 +106,31 @@ export const DashboardPage: React.FC = () => {
       <section className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4" aria-label="Workspace metrics">
         <StatCard
           label="Total Documents"
-          value={PREVIEW_KPIS.totalDocuments}
+          value={documents.length}
           hint="PDF, DOCX & TXT indexed"
           icon={BookOpen}
           accent="primary"
         />
         <StatCard
           label="Questions Asked"
-          value={PREVIEW_KPIS.questionsAsked}
+          value={conversations.reduce(
+            (sum, c) => sum + c.messages.filter((m) => m.role === 'user').length,
+            0
+          )}
           hint="Grounded with citations"
           icon={MessageSquareText}
           accent="success"
         />
         <StatCard
           label="Active Collections"
-          value={PREVIEW_KPIS.activeCollections}
+          value={collections.length}
           hint="Scoped knowledge spaces"
           icon={FolderKanban}
           accent="secondary"
         />
         <StatCard
           label="Research Reports"
-          value={PREVIEW_KPIS.researchReports}
+          value={researchReports.length}
           hint="Multi-document synthesis"
           icon={FileText}
           accent="warning"

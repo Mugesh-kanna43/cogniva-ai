@@ -19,7 +19,8 @@ import {
 } from 'lucide-react';
 import { CognivaLogo } from '../components/ui/CognivaLogo';
 import { Badge } from '../components/ui/Primitives';
-import { PREVIEW_USER, PREVIEW_WORKSPACES } from '../data/previewData';
+import { useWorkspace } from '../context/WorkspaceContext';
+import { PREVIEW_WORKSPACES } from '../data/previewData';
 
 interface NavItem {
   to: string;
@@ -71,6 +72,7 @@ const PAGE_META: Record<string, { title: string; subtitle: string }> = {
 export const AppShell: React.FC = () => {
   const [mobileOpen, setMobileOpen] = useState(false);
   const [workspaceId, setWorkspaceId] = useState(PREVIEW_WORKSPACES[0].id);
+  const { userProfile, documents } = useWorkspace();
   const location = useLocation();
   const navigate = useNavigate();
 
@@ -160,10 +162,13 @@ export const AppShell: React.FC = () => {
           </div>
           <div className="mt-2.5 flex items-center justify-between text-[11px] text-cogniva-muted">
             <span>{activeWorkspace.name}</span>
-            <span>42 / 100 docs</span>
+            <span>{documents.length} / 100 docs</span>
           </div>
           <div className="mt-1.5 h-1.5 w-full overflow-hidden rounded-full bg-cogniva-cardAlt">
-            <div className="h-full w-[42%] rounded-full bg-gradient-to-r from-cogniva-primary to-cogniva-secondary" />
+            <div
+              className="h-full rounded-full bg-gradient-to-r from-cogniva-primary to-cogniva-secondary"
+              style={{ width: `${Math.min(100, Math.max(4, documents.length))}%` }}
+            />
           </div>
           <p className="mt-2 text-[11px] text-cogniva-subtle">
             Local preview data — API connects in Phase 8.
@@ -173,14 +178,14 @@ export const AppShell: React.FC = () => {
         <div className="flex items-center justify-between rounded-2xl border border-cogniva-border bg-cogniva-card p-3">
           <div className="flex min-w-0 items-center gap-2.5">
             <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-cogniva-primary/20 text-xs font-semibold text-cogniva-secondary">
-              {PREVIEW_USER.initials}
+              {userProfile.initials}
             </div>
             <div className="min-w-0">
               <p className="truncate text-xs font-semibold text-cogniva-text">
-                {PREVIEW_USER.name}
+                {userProfile.name}
               </p>
               <p className="truncate text-[11px] text-cogniva-muted">
-                {PREVIEW_USER.email}
+                {userProfile.email}
               </p>
             </div>
           </div>

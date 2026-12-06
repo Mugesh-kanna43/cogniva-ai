@@ -50,10 +50,37 @@ export interface ConversationThread {
   followUps: string[];
 }
 
+export interface ResearchComparisonRow {
+  dimension: string;
+  summary: string;
+  conflictFlag: boolean;
+}
+
+export interface ResearchReport {
+  id: string;
+  topic: string;
+  mode: 'synthesis' | 'comparison';
+  createdAt: string;
+  documentNames: string[];
+  executiveSummary: string;
+  findings: string[];
+  comparisonRows?: ResearchComparisonRow[];
+  sources: Array<{ documentName: string; pageNumber: number; note: string }>;
+}
+
+export interface AISettings {
+  llmModel: string;
+  embeddingModel: string;
+  cpuFallback: boolean;
+  topK: number;
+  compactDensity: boolean;
+}
+
 export interface ActivityPoint {
   day: string;
   queries: number;
   uploads: number;
+  avgLatencyMs?: number;
 }
 
 export interface SystemComponentStatus {

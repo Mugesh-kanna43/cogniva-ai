@@ -1,7 +1,9 @@
 import type {
   ActivityPoint,
+  AISettings,
   ConversationThread,
   DocumentItem,
+  ResearchReport,
   SystemComponentStatus,
 } from '../types/cogniva';
 
@@ -36,13 +38,13 @@ export const PREVIEW_KPIS = {
 };
 
 export const PREVIEW_ACTIVITY: ActivityPoint[] = [
-  { day: 'Mon', queries: 18, uploads: 4 },
-  { day: 'Tue', queries: 26, uploads: 7 },
-  { day: 'Wed', queries: 31, uploads: 5 },
-  { day: 'Thu', queries: 24, uploads: 9 },
-  { day: 'Fri', queries: 39, uploads: 6 },
-  { day: 'Sat', queries: 21, uploads: 3 },
-  { day: 'Sun', queries: 27, uploads: 8 },
+  { day: 'Mon', queries: 18, uploads: 4, avgLatencyMs: 1420 },
+  { day: 'Tue', queries: 26, uploads: 7, avgLatencyMs: 1380 },
+  { day: 'Wed', queries: 31, uploads: 5, avgLatencyMs: 1510 },
+  { day: 'Thu', queries: 24, uploads: 9, avgLatencyMs: 1290 },
+  { day: 'Fri', queries: 39, uploads: 6, avgLatencyMs: 1460 },
+  { day: 'Sat', queries: 21, uploads: 3, avgLatencyMs: 1180 },
+  { day: 'Sun', queries: 27, uploads: 8, avgLatencyMs: 1340 },
 ];
 
 export const PREVIEW_DOCUMENTS: DocumentItem[] = [
@@ -244,6 +246,63 @@ export const PREVIEW_CONVERSATIONS: ConversationThread[] = [
     ],
   },
 ];
+
+export const PREVIEW_RESEARCH_REPORTS: ResearchReport[] = [
+  {
+    id: 'rep-1',
+    topic: 'Security Governance vs. Onboarding SLA Alignment',
+    mode: 'comparison',
+    createdAt: 'Today, 09:40 AM',
+    documentNames: [
+      'Enterprise_Security_Policy_v3.pdf',
+      'Product_Onboarding_Handbook.docx',
+    ],
+    executiveSummary:
+      'Both documents enforce strict tenant isolation and rapid incident response, though security MFA verification can extend standard 4-hour workspace provisioning when manual approval is required.',
+    findings: [
+      'Encryption at rest and user_id scoping are mandatory across all customer workspaces.',
+      'Critical incident response SLA is under 30 minutes, aligning with audit logging alerts.',
+      'Potential bottleneck: Security policy requires VPN + MFA verification before remote admin provisioning.',
+    ],
+    comparisonRows: [
+      {
+        dimension: 'Access Isolation',
+        summary: 'Both require strict user-level isolation and RBAC.',
+        conflictFlag: false,
+      },
+      {
+        dimension: 'Provisioning Window',
+        summary: 'Onboarding targets 4 hours; Security requires MFA + compliance check.',
+        conflictFlag: true,
+      },
+      {
+        dimension: 'Auditability',
+        summary: 'Security enforces 365-day log retention; Handbook references audit trails.',
+        conflictFlag: false,
+      },
+    ],
+    sources: [
+      {
+        documentName: 'Enterprise_Security_Policy_v3.pdf',
+        pageNumber: 12,
+        note: 'Data retention and user_id isolation controls',
+      },
+      {
+        documentName: 'Product_Onboarding_Handbook.docx',
+        pageNumber: 6,
+        note: '4-hour provisioning and 30-minute critical SLA',
+      },
+    ],
+  },
+];
+
+export const DEFAULT_AI_SETTINGS: AISettings = {
+  llmModel: 'qwen2.5:3b (Q4_K_M • 4GB VRAM Safe)',
+  embeddingModel: 'BAAI/bge-small-en-v1.5 (CPU Fast)',
+  cpuFallback: true,
+  topK: 5,
+  compactDensity: false,
+};
 
 export const SYSTEM_HEALTH_COMPONENTS: SystemComponentStatus[] = [
   {

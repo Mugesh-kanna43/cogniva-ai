@@ -2,7 +2,7 @@ import { render, screen, fireEvent } from '@testing-library/react';
 import { describe, expect, it } from 'vitest';
 import App from './App';
 
-describe('Cogniva AI Web App Foundation', () => {
+describe('Cogniva AI Web App Phase 1', () => {
   it('renders the Landing Page with Cogniva AI branding', () => {
     window.history.pushState({}, '', '/');
     render(<App />);
@@ -81,5 +81,44 @@ describe('Cogniva AI Web App Foundation', () => {
     expect(
       screen.getAllByText(/Product_Onboarding_Handbook\.docx/i).length
     ).toBeGreaterThan(0);
+  });
+
+  it('generates a new research comparison report in Research Workspace', () => {
+    window.history.pushState({}, '', '/research');
+    render(<App />);
+
+    expect(screen.getByText('New Research & Comparison Run')).toBeInTheDocument();
+    const topicInput = screen.getByPlaceholderText(/Enter research topic/i);
+    fireEvent.change(topicInput, {
+      target: { value: 'Audit Controls Across Security & Onboarding' },
+    });
+    fireEvent.click(screen.getByRole('button', { name: /Generate Report/i }));
+
+    expect(
+      screen.getAllByText('Audit Controls Across Security & Onboarding').length
+    ).toBeGreaterThan(0);
+  });
+
+  it('creates a new collection in Collections module', () => {
+    window.history.pushState({}, '', '/collections');
+    render(<App />);
+
+    const input = screen.getByPlaceholderText('New collection name...');
+    fireEvent.change(input, { target: { value: 'Legal Policies' } });
+    fireEvent.click(screen.getByRole('button', { name: /Create Collection/i }));
+
+    expect(screen.getAllByText('Legal Policies').length).toBeGreaterThan(0);
+  });
+
+  it('renders Analytics telemetry and Settings hardware configuration', () => {
+    window.history.pushState({}, '', '/analytics');
+    render(<App />);
+    expect(screen.getByText('AI Response Latency (ms)')).toBeInTheDocument();
+    expect(screen.getByText('Documents by File Format')).toBeInTheDocument();
+
+    window.history.pushState({}, '', '/settings');
+    render(<App />);
+    expect(screen.getByText('Local AI Model Configuration')).toBeInTheDocument();
+    expect(screen.getByText(/RTX 3050 • 4 GB VRAM/i)).toBeInTheDocument();
   });
 });

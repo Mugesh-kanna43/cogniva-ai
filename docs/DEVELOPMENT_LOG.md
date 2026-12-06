@@ -62,3 +62,20 @@
   - `npm test` (`vitest run`): **5 passed / 5 total** (`apps/web/src/App.test.tsx`).
   - `npm run build` (`tsc -b && vite build`): **Passed** (`dist/` built in 14.56s).
 - **Next Step:** Build Module 6 (Research Workspace), Module 7 (Collections), Module 8 (Analytics), and Module 10 (Settings), then test responsiveness to complete Phase 1.
+
+---
+
+## Entry 004 — Phase 1 Complete: Research Workspace, Collections, Analytics & Settings
+- **Date:** 2026-12-06
+- **Phase:** Phase 1 — Web Frontend Foundation (Complete)
+- **Actions Performed:**
+  1. Extended `WorkspaceContext.tsx`, `types/cogniva.ts`, and `previewData.ts` with research reports, collection creation/assignment, profile state, and hardware-aware AI settings.
+  2. Built Module 6 (`apps/web/src/pages/ResearchPage.tsx`): Research Synthesis & Document Comparison modes, multi-document selection, comparison conflict matrix, report history, and Markdown export.
+  3. Built Module 7 (`apps/web/src/pages/CollectionsPage.tsx`): Create collections, search inside collections, assign/remove documents, and launch collection-scoped Ask AI chat.
+  4. Built Module 8 (`apps/web/src/pages/AnalyticsPage.tsx`): AI response latency LineChart, document format BarChart, and collection activity breakdown.
+  5. Built Module 10 (`apps/web/src/pages/SettingsPage.tsx`): User profile editor, RTX 3050 4 GB VRAM-aware Ollama/embedding model config, CPU fallback toggle, and interface preferences.
+  6. Updated `AppShell.tsx` and `DashboardPage.tsx` to display live workspace metrics and profile details; retired unused `ModulePlaceholderPage.tsx`.
+- **Tests Executed & Results:**
+  - `npm test` (`vitest run`): **8 passed / 8 total** (`apps/web/src/App.test.tsx`).
+  - `npm run build` (`tsc -b && vite build`): **Passed** (`dist/` built in 18.22s).
+- **Next Step:** Present completed Phase 1 Web Frontend for review and confirm before starting **Phase 2 — Mobile Frontend (Expo)** or **Phase 3 — Backend (FastAPI)**.

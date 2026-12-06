@@ -1,6 +1,6 @@
 # ROADMAP.md — Cogniva AI Development Roadmap
 
-**Current Milestone:** Phase 1 — Web Frontend Foundation *(Foundation Complete; Remaining Modules Next)*
+**Current Milestone:** Phase 1 — Web Frontend Complete *(Ready for User Review Before Phase 2 Mobile)*
 
 ---
 
@@ -19,7 +19,7 @@
 
 ---
 
-## Phase 1 — Web Frontend Foundation *(In Progress)*
+## Phase 1 — Web Frontend Foundation *(Completed)*
 - [x] Initialize monorepo root files (`.gitignore`, `.env.example`, `README.md`, `package.json`) and `apps/web/` with Vite + React + TypeScript
 - [x] Configure Tailwind CSS and Cogniva AI dark navy/violet design tokens (`packages/shared/constants/theme.ts` + `apps/web/tailwind.config.js`)
 - [x] Build shared UI primitives (`Card`, `Badge`, `StatCard`, `CognivaLogo`)
@@ -28,9 +28,9 @@
 - [x] Build Module 3: Executive Dashboard (KPIs, Recharts activity chart, recent docs/chats, system health, quick actions)
 - [x] Build Module 4: Document Library (drag-and-drop upload UI, search, file filters, preview drawer, metadata, status badges)
 - [x] Build Module 5: AI Assistant (chat interface, citations right-panel, confidence & latency pills, suggested & follow-up questions)
-- [ ] Build Module 6: Research Workspace (multi-doc selection, comparison view, report generator UI, export modal)
-- [ ] Build Module 7: Collections, Module 8: Analytics, Module 10: Settings
-- [ ] Verify desktop & mobile-web responsiveness and run Vitest + production build (`npm run build`)
+- [x] Build Module 6: Research Workspace (multi-doc selection, comparison view, report generator UI, export modal)
+- [x] Build Module 7: Collections, Module 8: Analytics, Module 10: Settings
+- [x] Verify desktop & mobile-web responsiveness and run Vitest + production build (`npm run build`)
 
 ---
 
