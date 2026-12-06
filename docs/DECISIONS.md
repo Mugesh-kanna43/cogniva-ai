@@ -1,0 +1,35 @@
+# DECISIONS.md — Architecture & Technical Decisions
+
+This log records every major technical decision, the reasoning behind it, and any deviations from the original blueprint.
+
+---
+
+## DEC-001: Project Renamed to **Cogniva AI**
+- **Date:** 2026-12-06
+- **Decision:** Use **Cogniva AI** (instead of `CortexAI`) as the official brand name across UI, documentation, package names, and codebase.
+- **Reason:** Explicit user instruction at project kickoff.
+
+## DEC-002: Phased Frontend-First Execution Order
+- **Date:** 2026-12-06
+- **Decision:** Complete Phase 0 initialization and build a polished, responsive Web Frontend (`apps/web/`) in Phase 1 before implementing backend, database, or AI services.
+- **Reason:** Allows early review of UX, layout, navigation, and information hierarchy against the reference designs while keeping complexity manageable. Frontend data services will be cleanly abstracted so live APIs plug in cleanly during Phase 8.
+
+## DEC-003: Hardware-Constrained Local AI Sizing (4 GB VRAM / 16 GB RAM)
+- **Date:** 2026-12-06
+- **Context:** `nvidia-smi` confirmed an **NVIDIA GeForce RTX 3050 Laptop GPU** with **4096 MiB (4 GB) VRAM** (~3.0 GB free at idle) and 16 GB system RAM.
+- **Decision:**
+  - Target compact quantized Ollama models (`2B–4B` parameters, `Q4_K_M` quantization such as `qwen2.5:3b` or `llama3.2:3b`) rather than 7B+ models that would spill into system RAM and degrade latency.
+  - Use compact embedding models (`all-MiniLM-L6-v2` or `BAAI/bge-small-en-v1.5`) capable of fast CPU execution so GPU VRAM remains dedicated to LLM inference.
+  - Run Docker containers selectively (PostgreSQL + Qdrant only when needed) instead of heavy always-on stacks.
+- **Reason:** Prevents out-of-memory crashes and ensures responsive local development on the user's laptop.
+
+## DEC-004: Python Version Compatibility Check Deferred to Phase 3
+- **Date:** 2026-12-06
+- **Context:** Environment audit detected **Python 3.14.0** (default) and **Python 3.13**, whereas the target stack specifies **Python 3.11 or 3.12**.
+- **Decision:** Proceed through Phases 0–2 (documentation, Web, Mobile) using Node.js `v20.17.0`, and verify wheel compatibility (or install Python 3.12 alongside 3.14) before initializing `backend/` in Phase 3.
+- **Reason:** Avoids premature Python environment changes during frontend phases while flagging potential PyTorch/PyMuPDF wheel issues on Python 3.14 early.
+
+## DEC-005: Custom Python RAG Pipeline Prioritized Over Heavy Frameworks
+- **Date:** 2026-12-06
+- **Decision:** Build the core ingestion, chunking, Qdrant retrieval, and grounded prompting pipeline in plain, modular Python inside `ai_engine/` before considering LangChain or LlamaIndex.
+- **Reason:** Ensures full transparency, easier debugging, zero magic abstractions, and strong interview-level understanding of every RAG stage.

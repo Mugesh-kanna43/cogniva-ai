@@ -1,0 +1,48 @@
+# DEVELOPMENT_LOG.md — Cogniva AI Engineering Log
+
+---
+
+## Entry 001 — Phase 0: Workspace & Environment Audit + Documentation Initialization
+- **Date:** 2026-12-06
+- **Phase:** Phase 0 — Project Initialization
+- **Actions Performed:**
+  1. Inspected workspace `c:\Users\ASUS\OneDrive\Desktop\Cogniva AI` (confirmed empty).
+  2. Audited installed tools and hardware:
+     - `Node.js`: `v20.17.0`
+     - `npm`: `10.8.2`
+     - `Git`: `2.55.0.windows.2`
+     - `Python`: `3.14.0` (default) and `3.13` via `py --list` (Python 3.11/3.12 not installed yet)
+     - `NVIDIA GPU`: NVIDIA GeForce RTX 3050 Laptop GPU, `4096 MiB` (4 GB) VRAM (~1083 MiB used at idle), Driver `592.00`, CUDA `13.1`
+     - `Docker` & `Ollama`: Not detected on `PATH` or default Docker Desktop install location
+  3. Created persistent project memory documents:
+     - `PROJECT_CONTEXT.md`
+     - `docs/ROADMAP.md`
+     - `docs/ARCHITECTURE.md`
+     - `docs/DECISIONS.md`
+     - `docs/DEVELOPMENT_LOG.md`
+- **Tests Executed:** Environment CLI verification (`python --version`, `py --list`, `node --version`, `npm --version`, `git --version`, `nvidia-smi`).
+- **Errors / Warnings Observed:**
+  - `docker` and `ollama` commands were not recognized on PATH (expected if not yet installed; needed later in Phases 4–6).
+  - Python 3.14/3.13 installed instead of 3.11/3.12 (flagged for Phase 3 check).
+- **Next Step:** Present proposed architecture & monorepo folder structure to the user for approval, then start **Phase 1 — Web Frontend Foundation**.
+
+---
+
+## Entry 002 — Phase 1 (Step 1): Monorepo Config & Web Frontend Foundation
+- **Date:** 2026-12-06
+- **Phase:** Phase 1 — Web Frontend Foundation
+- **Actions Performed:**
+  1. Created root monorepo configuration: `.gitignore`, `.env.example`, `README.md`, `package.json`, `storage/.gitkeep`, and `packages/shared/constants/theme.ts`.
+  2. Scaffolded `apps/web/` with React 18, TypeScript, Vite, Tailwind CSS, React Router, Lucide React, Recharts, TanStack Query, Vitest, and React Testing Library.
+  3. Configured Cogniva AI dark navy & violet design system (`tailwind.config.js`, `src/index.css`).
+  4. Implemented `AppShell` (`Sidebar`, workspace switcher, responsive mobile drawer, top bar), `LandingPage` (Module 1), `AuthPage` (Module 2), `DashboardPage` (Module 3), `ModulePlaceholderPage` (navigation targets for Modules 4–10), and preview types/data (`src/types/cogniva.ts`, `src/data/previewData.ts`).
+  5. Added unit tests in `apps/web/src/App.test.tsx`.
+- **Tests Executed & Results:**
+  - `npm test` (`vitest run`): **3 passed / 3 total** (`src/App.test.tsx`).
+  - `npm run build` (`tsc -b && vite build`): **Passed** (`dist/` production bundle built in 18.68s).
+- **Errors Fixed:**
+  - Fixed `@types/react-dom` version range (`^18.3.0`) in `apps/web/package.json`.
+  - Added `ResizeObserver` mock in `apps/web/src/test/setup.ts` for Recharts `ResponsiveContainer` in `jsdom`.
+  - Added root `package.json` to prevent Vitest parent-directory lookup from probing outside the workspace.
+  - Specified explicit `types` in `tsconfig.app.json` (`["vite/client"]`) and `tsconfig.node.json` (`[]`) to resolve `TS2688`.
+- **Next Step:** Build interactive Module 4 (Document Library) and Module 5 (Ask AI with Sources Drawer), and connect a GitHub remote repository for pushing commits.

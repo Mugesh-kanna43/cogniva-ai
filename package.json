@@ -1,0 +1,11 @@
+{
+  "name": "cogniva-ai",
+  "private": true,
+  "version": "0.1.0",
+  "description": "Cogniva AI — Enterprise AI Knowledge & Research Intelligence Platform",
+  "scripts": {
+    "dev:web": "npm --prefix apps/web run dev",
+    "build:web": "npm --prefix apps/web run build",
+    "test:web": "npm --prefix apps/web test"
+  }
+}

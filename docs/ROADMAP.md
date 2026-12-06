@@ -1,0 +1,100 @@
+# ROADMAP.md — Cogniva AI Development Roadmap
+
+**Current Milestone:** Phase 1 — Web Frontend Foundation *(Foundation Complete; Remaining Modules Next)*
+
+---
+
+## Phase 0 — Project Initialization *(Completed)*
+- [x] Inspect workspace (`c:\Users\ASUS\OneDrive\Desktop\Cogniva AI` — clean/empty)
+- [x] Verify Node.js (`v20.17.0`), npm (`10.8.2`), Git (`2.55.0`)
+- [x] Verify Python (`3.14.0` / `3.13` detected; note Python 3.12 check for ML wheels later)
+- [x] Verify GPU & VRAM (`NVIDIA GeForce RTX 3050 Laptop GPU`, `4096 MiB` VRAM, CUDA `13.1`)
+- [x] Check Docker & Ollama availability (not yet on PATH; flagged for Phases 4–6)
+- [x] Create `PROJECT_CONTEXT.md`
+- [x] Create `docs/ROADMAP.md`
+- [x] Create `docs/ARCHITECTURE.md`
+- [x] Create `docs/DECISIONS.md`
+- [x] Create `docs/DEVELOPMENT_LOG.md`
+- [x] Review and approve proposed architecture and monorepo folder structure
+
+---
+
+## Phase 1 — Web Frontend Foundation *(In Progress)*
+- [x] Initialize monorepo root files (`.gitignore`, `.env.example`, `README.md`, `package.json`) and `apps/web/` with Vite + React + TypeScript
+- [x] Configure Tailwind CSS and Cogniva AI dark navy/violet design tokens (`packages/shared/constants/theme.ts` + `apps/web/tailwind.config.js`)
+- [x] Build shared UI primitives (`Card`, `Badge`, `StatCard`, `CognivaLogo`)
+- [x] Build App Shell (`Sidebar`, `TopHeader`, workspace switcher, responsive mobile drawer)
+- [x] Build Module 1: Landing Page & Module 2: Auth Pages (Login / Register UI)
+- [x] Build Module 3: Executive Dashboard (KPIs, Recharts activity chart, recent docs/chats, system health, quick actions)
+- [ ] Build Module 4: Document Library (drag-and-drop upload UI, search, file filters, preview drawer, metadata, status badges)
+- [ ] Build Module 5: AI Assistant (chat interface, citations right-panel, confidence & latency pills, suggested & follow-up questions)
+- [ ] Build Module 6: Research Workspace (multi-doc selection, comparison view, report generator UI, export modal)
+- [ ] Build Module 7: Collections, Module 8: Analytics, Module 10: Settings
+- [ ] Verify desktop & mobile-web responsiveness and run Vitest + production build (`npm run build`)
+
+---
+
+## Phase 2 — Mobile Frontend (Expo / React Native)
+- [ ] Initialize `apps/mobile/` with Expo + TypeScript + Expo Router
+- [ ] Share design tokens and TypeScript types via `packages/shared/`
+- [ ] Implement 5-tab navigation (`Home`, `Documents`, `AI Chat`, `Research`, `Profile`)
+- [ ] Implement mobile dashboard, document picker/preview, AI chat with citation cards, and research views
+- [ ] Verify Android/iOS compatibility and keyboard handling
+
+---
+
+## Phase 3 — Backend API Foundation (FastAPI)
+- [ ] Verify Python 3.11/3.12 virtual environment compatibility
+- [ ] Initialize `backend/` with FastAPI, Pydantic v2, Uvicorn, and `/api/v1/health`
+- [ ] Document OpenAPI contracts before frontend integration
+- [ ] Implement JWT authentication (`/api/v1/auth/register`, `/login`, `/me`)
+- [ ] Implement document upload validation, safe local storage, and text extraction (`PyMuPDF`, `python-docx`, `txt`)
+- [ ] Implement rate limiting, CORS, error handling, and Pytest endpoint tests
+
+---
+
+## Phase 4 — PostgreSQL Database & Persistence
+- [ ] Start PostgreSQL (Docker or local service) and configure SQLAlchemy + Alembic
+- [ ] Create all 12 core tables (`users`, `documents`, `collections`, `collection_documents`, `document_chunks`, `conversations`, `messages`, `citations`, `research_reports`, `feedback`, `model_versions`, `audit_logs`)
+- [ ] Add UUID primary keys, foreign keys, indexes, and strict per-user ownership checks
+- [ ] Run initial Alembic migrations and persistence tests
+
+---
+
+## Phase 5 — Document Intelligence & Vector Store
+- [ ] Build `ai_engine/` ingestion, cleaning, and page-preserving chunking pipeline
+- [ ] Implement metadata extraction and lightweight local embeddings (`Sentence Transformers`)
+- [ ] Configure Qdrant vector database and payload filtering (`user_id`, `collection_id`, `document_id`)
+- [ ] Verify end-to-end indexing and semantic search accuracy
+
+---
+
+## Phase 6 — Core RAG Engine (Ollama)
+- [ ] Install and configure Ollama with a 4 GB-VRAM-friendly quantized model + CPU fallback
+- [ ] Build retrieval + grounded prompt builder + citation mapper
+- [ ] Enforce strict grounding ("say when not found in documents") and prompt-injection defenses
+- [ ] Integrate streaming/non-streaming responses into `/api/v1/chat/message`
+- [ ] Test grounded answers and unsupported-question refusal
+
+---
+
+## Phase 7 — Advanced AI & Evaluation
+- [ ] Implement Hybrid Search (semantic + BM25/keyword)
+- [ ] Implement Cross-Encoder Reranking
+- [ ] Implement Document Comparison workflow & Multi-step Research Agent
+- [ ] Build Feedback pipeline & RAG Evaluation suite (`datasets/` + `ai_engine/evaluation/`)
+- [ ] Harden prompt-injection detection and audit logging
+
+---
+
+## Phase 8 — Full End-to-End Integration
+- [ ] Replace frontend mock/preview state with live FastAPI calls across `apps/web` and `apps/mobile`
+- [ ] Connect TanStack Query, Auth tokens (Web + Expo Secure Store), real uploads, real RAG chat, and real analytics
+- [ ] Run full end-to-end Playwright / integration workflows
+
+---
+
+## Phase 9 — Testing, Hardening & Deployment
+- [ ] Complete unit, integration, security, and performance test suites
+- [ ] Finalize `docker-compose.yml` and production `.env.example`
+- [ ] Complete README, OpenAPI docs, and portfolio/interview demo scripts
