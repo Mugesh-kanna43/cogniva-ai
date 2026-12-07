@@ -8,7 +8,7 @@ interface CardProps {
 
 export const Card: React.FC<CardProps> = ({ children, className = '' }) => (
   <div
-    className={`rounded-2xl border border-white/[0.07] bg-cogniva-card/90 backdrop-blur-sm ${className}`}
+    className={`rounded-2xl border border-cogniva-border bg-cogniva-card shadow-card ${className}`}
   >
     {children}
   </div>
@@ -17,11 +17,16 @@ export const Card: React.FC<CardProps> = ({ children, className = '' }) => (
 type BadgeTone = 'primary' | 'success' | 'warning' | 'error' | 'neutral';
 
 const TONE_CLASSES: Record<BadgeTone, string> = {
-  primary: 'border-cogniva-primary/25 bg-cogniva-primary/10 text-cogniva-secondary',
-  success: 'border-cogniva-success/25 bg-cogniva-success/10 text-cogniva-success',
-  warning: 'border-cogniva-warning/25 bg-cogniva-warning/10 text-cogniva-warning',
-  error: 'border-cogniva-error/25 bg-cogniva-error/10 text-cogniva-error',
-  neutral: 'border-white/[0.08] bg-white/[0.04] text-cogniva-muted',
+  primary:
+    'border-indigo-200 bg-indigo-50 text-indigo-700 dark:border-cogniva-primary/30 dark:bg-cogniva-primary/15 dark:text-cogniva-secondary',
+  success:
+    'border-emerald-200 bg-emerald-50 text-emerald-700 dark:border-emerald-500/30 dark:bg-emerald-500/15 dark:text-emerald-400',
+  warning:
+    'border-amber-200 bg-amber-50 text-amber-700 dark:border-amber-500/30 dark:bg-amber-500/15 dark:text-amber-400',
+  error:
+    'border-rose-200 bg-rose-50 text-rose-700 dark:border-rose-500/30 dark:bg-rose-500/15 dark:text-rose-400',
+  neutral:
+    'border-slate-200 bg-slate-100 text-slate-600 dark:border-white/10 dark:bg-white/[0.05] dark:text-cogniva-muted',
 };
 
 interface BadgeProps {
@@ -51,10 +56,10 @@ interface StatCardProps {
 }
 
 const ICON_ACCENT: Record<NonNullable<StatCardProps['accent']>, string> = {
-  primary: 'bg-cogniva-primary/12 text-cogniva-secondary',
-  success: 'bg-cogniva-success/12 text-cogniva-success',
-  secondary: 'bg-indigo-500/12 text-indigo-300',
-  warning: 'bg-cogniva-warning/12 text-cogniva-warning',
+  primary: 'bg-indigo-50 text-indigo-600 dark:bg-cogniva-primary/15 dark:text-cogniva-secondary',
+  success: 'bg-emerald-50 text-emerald-600 dark:bg-emerald-500/15 dark:text-emerald-400',
+  secondary: 'bg-sky-50 text-sky-600 dark:bg-sky-500/15 dark:text-sky-400',
+  warning: 'bg-amber-50 text-amber-600 dark:bg-amber-500/15 dark:text-amber-400',
 };
 
 export const StatCard: React.FC<StatCardProps> = ({
@@ -64,20 +69,18 @@ export const StatCard: React.FC<StatCardProps> = ({
   icon: Icon,
   accent = 'primary',
 }) => (
-  <Card className="p-5 transition-colors hover:border-white/[0.14]">
-    <div className="flex items-start justify-between gap-3">
-      <div>
-        <p className="text-xs font-medium text-cogniva-muted">{label}</p>
-        <p className="mt-2 text-3xl font-semibold tracking-tight tabular-nums text-cogniva-text">
-          {value}
-        </p>
-        <p className="mt-1.5 text-xs text-cogniva-subtle">{hint}</p>
-      </div>
+  <Card className="p-5 transition hover:border-cogniva-primary/30">
+    <div className="flex items-center gap-2.5">
       <div
-        className={`flex h-9 w-9 shrink-0 items-center justify-center rounded-xl ${ICON_ACCENT[accent]}`}
+        className={`flex h-7 w-7 shrink-0 items-center justify-center rounded-lg ${ICON_ACCENT[accent]}`}
       >
-        <Icon className="h-4 w-4" />
+        <Icon className="h-3.5 w-3.5" />
       </div>
+      <p className="text-xs font-medium text-cogniva-muted">{label}</p>
     </div>
+    <p className="mt-3 text-2xl font-bold tracking-tight tabular-nums text-cogniva-text">
+      {value}
+    </p>
+    <p className="mt-1 text-xs text-cogniva-subtle">{hint}</p>
   </Card>
 );

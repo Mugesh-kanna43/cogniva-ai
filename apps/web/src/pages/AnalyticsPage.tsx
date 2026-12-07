@@ -102,10 +102,10 @@ export const AnalyticsPage: React.FC = () => {
                 <YAxis stroke="#73708A" fontSize={12} tickLine={false} axisLine={false} />
                 <Tooltip
                   contentStyle={{
-                    backgroundColor: '#141421',
-                    borderColor: 'rgba(255,255,255,0.1)',
+                    backgroundColor: 'var(--bg-card)',
+                    borderColor: 'var(--border-subtle)',
                     borderRadius: '12px',
-                    color: '#F5F3FF',
+                    color: 'var(--text-primary)',
                     fontSize: '12px',
                   }}
                 />
@@ -138,10 +138,10 @@ export const AnalyticsPage: React.FC = () => {
                 <YAxis stroke="#73708A" fontSize={12} tickLine={false} axisLine={false} allowDecimals={false} />
                 <Tooltip
                   contentStyle={{
-                    backgroundColor: '#141421',
-                    borderColor: 'rgba(255,255,255,0.1)',
+                    backgroundColor: 'var(--bg-card)',
+                    borderColor: 'var(--border-subtle)',
                     borderRadius: '12px',
-                    color: '#F5F3FF',
+                    color: 'var(--text-primary)',
                     fontSize: '12px',
                   }}
                 />
@@ -157,7 +157,7 @@ export const AnalyticsPage: React.FC = () => {
         <h2 className="text-sm font-semibold text-cogniva-text">
           Collection Activity Breakdown
         </h2>
-        <div className="mt-4 divide-y divide-white/[0.06]">
+        <div className="mt-4 divide-y divide-cogniva-border">
           {topCollections.map((col) => (
             <div
               key={col.name}

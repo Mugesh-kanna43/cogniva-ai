@@ -53,7 +53,6 @@ export const CollectionsPage: React.FC = () => {
 
   return (
     <div className="space-y-6">
-      {/* Compact Header Action Bar */}
       <Card className="p-4 sm:p-5">
         <form
           onSubmit={handleCreate}
@@ -64,7 +63,7 @@ export const CollectionsPage: React.FC = () => {
               Knowledge Collections
             </h2>
             <p className="text-xs text-cogniva-muted">
-              Group documents into scoped spaces for targeted AI conversations.
+              Group documents by department or project for scoped AI chat.
             </p>
           </div>
           <div className="flex gap-2">
@@ -73,7 +72,7 @@ export const CollectionsPage: React.FC = () => {
               value={newCollectionName}
               onChange={(e) => setNewCollectionName(e.target.value)}
               placeholder="New collection name..."
-              className="w-full rounded-xl border border-white/[0.08] bg-cogniva-bg/70 px-3.5 py-2 text-xs text-cogniva-text placeholder:text-cogniva-subtle focus:border-cogniva-primary focus:outline-none sm:w-52"
+              className="w-full rounded-xl border border-cogniva-border bg-cogniva-cardAlt px-3.5 py-2 text-xs text-cogniva-text placeholder:text-cogniva-subtle focus:border-cogniva-primary focus:outline-none sm:w-52"
             />
             <button
               type="submit"
@@ -84,14 +83,17 @@ export const CollectionsPage: React.FC = () => {
             </button>
           </div>
         </form>
-        {notice && <p className="mt-2.5 text-xs text-cogniva-secondary">{notice}</p>}
+        {notice && (
+          <p className="mt-2.5 text-xs text-cogniva-primary dark:text-cogniva-secondary">
+            {notice}
+          </p>
+        )}
       </Card>
 
       <div className="grid gap-6 lg:grid-cols-3">
-        {/* Collection List */}
         <Card className="h-fit p-4">
           <p className="px-2 text-[11px] font-semibold uppercase tracking-wider text-cogniva-subtle">
-            Collections ({collections.length})
+            Folders ({collections.length})
           </p>
           <div className="mt-3 space-y-1">
             {collections.map((col) => {
@@ -104,16 +106,12 @@ export const CollectionsPage: React.FC = () => {
                   onClick={() => setSelectedCollection(col)}
                   className={`flex w-full items-center justify-between rounded-xl px-3 py-2.5 text-left transition ${
                     isSelected
-                      ? 'bg-cogniva-primary/15 text-cogniva-text'
-                      : 'text-cogniva-muted hover:bg-white/[0.04] hover:text-cogniva-text'
+                      ? 'bg-indigo-50 text-cogniva-primary dark:bg-cogniva-primary/15 dark:text-cogniva-text'
+                      : 'text-cogniva-muted hover:bg-cogniva-cardAlt hover:text-cogniva-text'
                   }`}
                 >
-                  <span className="flex items-center gap-2.5 text-sm font-medium">
-                    <FolderKanban
-                      className={`h-4 w-4 ${
-                        isSelected ? 'text-cogniva-secondary' : 'text-cogniva-subtle'
-                      }`}
-                    />
+                  <span className="flex items-center gap-2.5 text-xs font-medium">
+                    <FolderKanban className="h-4 w-4 shrink-0" />
                     {col}
                   </span>
                   <span className="text-xs tabular-nums text-cogniva-subtle">{count}</span>
@@ -123,9 +121,8 @@ export const CollectionsPage: React.FC = () => {
           </div>
         </Card>
 
-        {/* Active Collection Detail */}
         <Card className="p-6 lg:col-span-2">
-          <div className="flex flex-wrap items-center justify-between gap-3 border-b border-white/[0.06] pb-4">
+          <div className="flex flex-wrap items-center justify-between gap-3 border-b border-cogniva-border pb-4">
             <div>
               <h3 className="text-base font-semibold text-cogniva-text">
                 {selectedCollection}
@@ -153,13 +150,13 @@ export const CollectionsPage: React.FC = () => {
 
           <div className="mt-4 flex flex-col gap-2.5 sm:flex-row">
             <div className="relative flex-1">
-              <Search className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-cogniva-subtle" />
+              <Search className="pointer-events-none absolute left-3 top-1/2 h-3.5 w-3.5 -translate-y-1/2 text-cogniva-subtle" />
               <input
                 type="text"
                 value={searchInside}
                 onChange={(e) => setSearchInside(e.target.value)}
                 placeholder={`Search within ${selectedCollection}...`}
-                className="w-full rounded-xl border border-white/[0.08] bg-cogniva-bg/70 py-2 pl-9 pr-3 text-xs text-cogniva-text placeholder:text-cogniva-subtle focus:border-cogniva-primary focus:outline-none"
+                className="w-full rounded-xl border border-cogniva-border bg-cogniva-cardAlt py-2 pl-9 pr-3 text-xs text-cogniva-text placeholder:text-cogniva-subtle focus:border-cogniva-primary focus:outline-none"
               />
             </div>
 
@@ -169,7 +166,7 @@ export const CollectionsPage: React.FC = () => {
                   aria-label="Add existing document to collection"
                   value={docToAddId || docsOutsideCollection[0].id}
                   onChange={(e) => setDocToAddId(e.target.value)}
-                  className="rounded-xl border border-white/[0.08] bg-cogniva-bg/70 px-3 py-2 text-xs text-cogniva-text focus:border-cogniva-primary focus:outline-none"
+                  className="rounded-xl border border-cogniva-border bg-cogniva-cardAlt px-3 py-2 text-xs text-cogniva-text focus:border-cogniva-primary focus:outline-none"
                 >
                   {docsOutsideCollection.map((doc) => (
                     <option key={doc.id} value={doc.id} className="bg-cogniva-card">
@@ -180,7 +177,7 @@ export const CollectionsPage: React.FC = () => {
                 <button
                   type="button"
                   onClick={handleAddExistingDoc}
-                  className="rounded-xl border border-white/[0.08] bg-white/[0.03] px-3 py-2 text-xs font-medium text-cogniva-secondary hover:bg-white/[0.07]"
+                  className="rounded-xl border border-cogniva-border bg-cogniva-card px-3 py-2 text-xs font-medium text-cogniva-primary hover:bg-cogniva-cardAlt dark:text-cogniva-secondary"
                 >
                   Add Doc
                 </button>
@@ -188,11 +185,10 @@ export const CollectionsPage: React.FC = () => {
             )}
           </div>
 
-          <div className="mt-4 divide-y divide-white/[0.06]">
+          <div className="mt-4 divide-y divide-cogniva-border">
             {docsInCollection.length === 0 ? (
               <div className="py-10 text-center text-xs text-cogniva-muted">
-                No documents currently in {selectedCollection}. Use &ldquo;Add Doc&rdquo; above
-                or upload in Document Library.
+                No documents currently in {selectedCollection}.
               </div>
             ) : (
               docsInCollection.map((doc) => (
@@ -217,8 +213,7 @@ export const CollectionsPage: React.FC = () => {
                             selectedCollection;
                           assignDocumentCollection(doc.id, fallback);
                         }}
-                        className="inline-flex items-center gap-1 rounded-lg px-2 py-1.5 text-xs text-cogniva-subtle hover:bg-cogniva-error/10 hover:text-cogniva-error"
-                        title="Move out of this collection"
+                        className="inline-flex items-center gap-1 rounded-lg px-2 py-1.5 text-xs text-cogniva-subtle hover:bg-rose-500/10 hover:text-rose-500"
                       >
                         <Trash2 className="h-3.5 w-3.5" />
                         Remove

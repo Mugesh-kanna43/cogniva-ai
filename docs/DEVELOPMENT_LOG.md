@@ -94,3 +94,18 @@
   - `npm test` (`vitest run`): **8 passed / 8 total** (`apps/web/src/App.test.tsx`).
   - `npm run build` (`tsc -b && vite build`): **Passed** (`dist/` built in 14.95s).
 - **Next Step:** User review of refreshed UI at `http://localhost:5173/`, then proceed to Phase 2 (Mobile) or Phase 3 (Backend) upon approval.
+
+---
+
+## Entry 006 — Dual Light/Dark Theme & Reference-Aligned Minimal UI
+- **Date:** 2026-12-07
+- **Phase:** Phase 1 — Web Frontend Redesign
+- **Actions Performed:**
+  1. Implemented CSS-variable dual-theme system (`:root` Light + `.dark` Dark) in `apps/web/src/index.css`, `tailwind.config.js`, `index.html`, and `WorkspaceContext.tsx` (persisted in `localStorage`).
+  2. Streamlined `AppShell.tsx` to match reference layouts: clean sidebar with 6 essential routes, compact AI Copilot card, global search bar, Sun/Moon theme toggle button, and `+ Add Document` CTA.
+  3. Redesigned `DashboardPage.tsx` (clean KPI cards, compact document table, sparkline + recent threads) and `AskAIPage.tsx` (split Upload Knowledge + AI Assistant chat with inline citations).
+  4. Updated `DocumentsPage.tsx`, `ResearchPage.tsx`, `CollectionsPage.tsx`, `SettingsPage.tsx`, `LandingPage.tsx`, `AuthPage.tsx`, and `AnalyticsPage.tsx` to support both Light and Dark modes cleanly.
+- **Tests Executed & Results:**
+  - `npm test` (`vitest run`): **8 passed / 8 total** (`apps/web/src/App.test.tsx`), including Light/Dark theme toggle verification.
+  - `npm run build` (`tsc -b && vite build`): **Passed** (`dist/` built in 14.68s).
+- **Next Step:** Commit & push to GitHub and verify live preview at `http://localhost:5173/`.

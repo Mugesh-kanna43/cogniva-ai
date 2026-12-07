@@ -2,7 +2,7 @@ import React, { useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import { ArrowRight, Eye, EyeOff, Lock, Mail, User } from 'lucide-react';
 import { CognivaLogo } from '../components/ui/CognivaLogo';
-import { Badge, Card } from '../components/ui/Primitives';
+import { Card } from '../components/ui/Primitives';
 
 interface AuthPageProps {
   mode: 'login' | 'register';
@@ -44,16 +44,13 @@ export const AuthPage: React.FC<AuthPageProps> = ({ mode }) => {
       </div>
 
       <Card className="w-full max-w-md p-6 sm:p-8">
-        <div className="flex items-center justify-between gap-2">
-          <h1 className="text-xl font-semibold text-cogniva-text">
-            {isRegister ? 'Create your Cogniva AI account' : 'Sign in to Cogniva AI'}
-          </h1>
-          <Badge tone="primary">Phase 1 UI</Badge>
-        </div>
-        <p className="mt-1.5 text-sm text-cogniva-muted">
+        <h1 className="text-lg font-semibold text-cogniva-text">
+          {isRegister ? 'Create your Cogniva AI account' : 'Sign in to Cogniva AI'}
+        </h1>
+        <p className="mt-1 text-xs text-cogniva-muted">
           {isRegister
             ? 'Start organizing documents and grounded AI research.'
-            : 'Access your knowledge workspace, collections, and research reports.'}
+            : 'Access your knowledge base and AI assistant.'}
         </p>
 
         <form onSubmit={handleSubmit} className="mt-6 space-y-4" noValidate>
@@ -119,30 +116,25 @@ export const AuthPage: React.FC<AuthPageProps> = ({ mode }) => {
           </div>
 
           {error && (
-            <p className="rounded-xl border border-cogniva-error/40 bg-cogniva-error/10 px-3 py-2 text-xs text-cogniva-error">
+            <p className="rounded-xl border border-rose-200 bg-rose-50 px-3 py-2 text-xs text-rose-600 dark:border-rose-500/30 dark:bg-rose-500/10 dark:text-rose-400">
               {error}
             </p>
           )}
 
           <button
             type="submit"
-            className="flex w-full items-center justify-center gap-2 rounded-xl bg-cogniva-primary py-2.5 text-sm font-semibold text-white shadow-glow transition hover:bg-cogniva-primaryHover"
+            className="flex w-full items-center justify-center gap-2 rounded-xl bg-cogniva-primary py-2.5 text-sm font-semibold text-white transition hover:bg-cogniva-primaryHover"
           >
             {isRegister ? 'Create Account' : 'Sign In'}
             <ArrowRight className="h-4 w-4" />
           </button>
         </form>
 
-        <div className="mt-5 rounded-xl border border-cogniva-border bg-cogniva-bg/60 p-3 text-xs text-cogniva-muted">
-          Frontend UI preview mode. Backend JWT authentication (`/api/v1/auth/*`) connects in
-          Phases 3 &amp; 8.
-        </div>
-
         <p className="mt-5 text-center text-xs text-cogniva-muted">
           {isRegister ? 'Already have an account? ' : 'New to Cogniva AI? '}
           <Link
             to={isRegister ? '/login' : '/register'}
-            className="font-semibold text-cogniva-secondary hover:underline"
+            className="font-semibold text-cogniva-primary hover:underline dark:text-cogniva-secondary"
           >
             {isRegister ? 'Sign in' : 'Create one'}
           </Link>

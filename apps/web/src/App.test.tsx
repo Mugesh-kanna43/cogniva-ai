@@ -20,16 +20,23 @@ describe('Cogniva AI Web App Phase 1', () => {
     expect(screen.getByText(/Please enter a valid email address\./i)).toBeInTheDocument();
   });
 
-  it('renders the Dashboard KPI cards and navigation shell', () => {
+  it('renders the Dashboard KPIs and toggles Light/Dark theme', () => {
     window.history.pushState({}, '', '/dashboard');
     render(<App />);
     expect(screen.getByText('Knowledge Command Center')).toBeInTheDocument();
     expect(screen.getByText('Total Documents')).toBeInTheDocument();
     expect(screen.getByText('Questions Asked')).toBeInTheDocument();
     expect(screen.getByText('AI System Health')).toBeInTheDocument();
+
+    const themeBtn = screen.getByRole('button', { name: /Toggle color theme/i });
+    expect(document.documentElement.classList.contains('dark')).toBe(false);
+    fireEvent.click(themeBtn);
+    expect(document.documentElement.classList.contains('dark')).toBe(true);
+    fireEvent.click(themeBtn);
+    expect(document.documentElement.classList.contains('dark')).toBe(false);
   });
 
-  it('filters documents and validates uploads in Document Library', () => {
+  it('filters documents and validates uploads in Knowledge Base', () => {
     window.history.pushState({}, '', '/documents');
     render(<App />);
 
@@ -50,7 +57,7 @@ describe('Cogniva AI Web App Phase 1', () => {
       type: 'text/plain',
     });
     fireEvent.change(fileInput, { target: { files: [validFile] } });
-    expect(screen.getByText('Research_Notes.txt')).toBeInTheDocument();
+    expect(screen.getAllByText('Research_Notes.txt').length).toBeGreaterThan(0);
 
     const invalidFile = new File(['bad'], 'malware.exe', {
       type: 'application/octet-stream',
@@ -59,21 +66,22 @@ describe('Cogniva AI Web App Phase 1', () => {
     expect(screen.getByText(/Unsupported file "malware\.exe"/i)).toBeInTheDocument();
   });
 
-  it('renders Ask AI answers with Sources panel and handles new queries', () => {
+  it('renders split AI Assistant with inline citations and handles new queries', () => {
     window.history.pushState({}, '', '/chat');
     render(<App />);
 
+    expect(screen.getByText('Upload Knowledge')).toBeInTheDocument();
     expect(screen.getByText('AI Answer')).toBeInTheDocument();
     expect(screen.getByRole('heading', { name: 'Sources' })).toBeInTheDocument();
     expect(screen.getByText(/Page 12/i)).toBeInTheDocument();
 
-    const textarea = screen.getByPlaceholderText(
+    const input = screen.getByPlaceholderText(
       /Ask a question about your uploaded documents/i
     );
-    fireEvent.change(textarea, {
+    fireEvent.change(input, {
       target: { value: 'Tell me about onboarding SLA provisioning' },
     });
-    fireEvent.submit(textarea.closest('form')!);
+    fireEvent.submit(input.closest('form')!);
 
     expect(
       screen.getByText('Tell me about onboarding SLA provisioning')
@@ -83,7 +91,7 @@ describe('Cogniva AI Web App Phase 1', () => {
     ).toBeGreaterThan(0);
   });
 
-  it('generates a new research comparison report in Research Workspace', () => {
+  it('generates a new research comparison report in Research', () => {
     window.history.pushState({}, '', '/research');
     render(<App />);
 
@@ -110,14 +118,11 @@ describe('Cogniva AI Web App Phase 1', () => {
     expect(screen.getAllByText('Legal Policies').length).toBeGreaterThan(0);
   });
 
-  it('renders Analytics telemetry and Settings hardware configuration', () => {
-    window.history.pushState({}, '', '/analytics');
-    render(<App />);
-    expect(screen.getByText('AI Response Latency (ms)')).toBeInTheDocument();
-    expect(screen.getByText('Documents by File Format')).toBeInTheDocument();
-
+  it('renders Settings appearance toggle and hardware configuration', () => {
     window.history.pushState({}, '', '/settings');
     render(<App />);
+    expect(screen.getByRole('button', { name: /Light Mode/i })).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: /Dark Mode/i })).toBeInTheDocument();
     expect(screen.getByText('Local AI Model Configuration')).toBeInTheDocument();
     expect(screen.getByText(/RTX 3050 • 4 GB VRAM/i)).toBeInTheDocument();
   });

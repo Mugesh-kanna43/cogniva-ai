@@ -33,3 +33,8 @@ This log records every major technical decision, the reasoning behind it, and an
 - **Date:** 2026-12-06
 - **Decision:** Build the core ingestion, chunking, Qdrant retrieval, and grounded prompting pipeline in plain, modular Python inside `ai_engine/` before considering LangChain or LlamaIndex.
 - **Reason:** Ensures full transparency, easier debugging, zero magic abstractions, and strong interview-level understanding of every RAG stage.
+
+## DEC-006: Dual Light & Dark Theme + Streamlined Essential Navigation
+- **Date:** 2026-12-07
+- **Decision:** Introduce a semantic CSS-variable **Light Mode** (default, `#F5F7FB` canvas + `#FFFFFF` cards + `#4F46E5` primary) alongside **Dark Mode** (`#090914` canvas + `#141421` cards + `#8955E9` primary), and streamline the primary sidebar to 6 essential items (`Dashboard`, `Knowledge Base`, `AI Assistant`, `Collections`, `Research`, `Settings`) modeled after the two approved reference designs.
+- **Reason:** User feedback requested a cleaner, less congested SaaS layout with both Light and Dark mode options and only necessary core features.

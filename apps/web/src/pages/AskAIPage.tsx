@@ -1,40 +1,34 @@
-import React, { useEffect, useMemo, useState } from 'react';
-import { useLocation, useNavigate } from 'react-router-dom';
+import React, { useEffect, useMemo, useRef, useState } from 'react';
+import { useLocation } from 'react-router-dom';
 import {
-  BookOpen,
   Check,
   Copy,
   FileText,
-  History,
   MessageSquarePlus,
-  Paperclip,
+  Send,
   Sparkles,
   ThumbsDown,
   ThumbsUp,
+  UploadCloud,
 } from 'lucide-react';
 import { Badge, Card } from '../components/ui/Primitives';
 import { useWorkspace } from '../context/WorkspaceContext';
 
-const SUGGESTED_QUESTIONS = [
-  'Data retention & remote work rules',
-  'Hybrid search vs. dense recall',
-  'Customer onboarding SLA targets',
-  '/api/v1 gateway rate limits',
-];
-
 export const AskAIPage: React.FC = () => {
   const {
+    documents,
     collections,
     conversations,
     activeConversationId,
     setActiveConversationId,
     createNewConversation,
+    addDocument,
     askQuestion,
     setMessageFeedback,
   } = useWorkspace();
 
   const location = useLocation();
-  const navigate = useNavigate();
+  const fileInputRef = useRef<HTMLInputElement | null>(null);
   const locationState = location.state as {
     initialPrompt?: string;
     focusCollection?: string;
@@ -45,7 +39,7 @@ export const AskAIPage: React.FC = () => {
     locationState?.focusCollection ?? 'All Collections'
   );
   const [copiedId, setCopiedId] = useState<string | null>(null);
-  const [selectedCitationId, setSelectedCitationId] = useState<string | null>(null);
+  const [uploadMsg, setUploadMsg] = useState<string | null>(null);
 
   useEffect(() => {
     if (locationState?.initialPrompt) {
@@ -62,26 +56,28 @@ export const AskAIPage: React.FC = () => {
     [conversations, activeConversationId]
   );
 
-  const latestAssistantMessage = useMemo(() => {
-    if (!activeConversation) return undefined;
-    return [...activeConversation.messages]
-      .reverse()
-      .find((m) => m.role === 'assistant');
-  }, [activeConversation]);
-
-  const activeCitations = latestAssistantMessage?.citations ?? [];
+  const scopedDocs = useMemo(
+    () =>
+      focusCollection === 'All Collections'
+        ? documents
+        : documents.filter((d) => d.collection === focusCollection),
+    [documents, focusCollection]
+  );
 
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault();
     if (!promptInput.trim()) return;
     askQuestion(promptInput, focusCollection);
     setPromptInput('');
-    setSelectedCitationId(null);
   };
 
-  const handleSuggestedClick = (q: string) => {
-    askQuestion(q, focusCollection);
-    setSelectedCitationId(null);
+  const handleQuickUpload = (files: FileList | null) => {
+    if (!files || files.length === 0) return;
+    const targetCollection =
+      focusCollection === 'All Collections' ? collections[0] : focusCollection;
+    const res = addDocument(files[0], targetCollection);
+    setUploadMsg(res.ok ? `Added ${files[0].name}` : res.error ?? 'Upload failed');
+    setTimeout(() => setUploadMsg(null), 2500);
   };
 
   const handleCopy = async (messageId: string, text: string, points?: string[]) => {
@@ -89,30 +85,31 @@ export const AskAIPage: React.FC = () => {
     try {
       await navigator.clipboard?.writeText(fullText);
     } catch {
-      // Clipboard may be unavailable in non-HTTPS test environments
+      // Clipboard unavailable in test/HTTP context
     }
     setCopiedId(messageId);
     setTimeout(() => setCopiedId((prev) => (prev === messageId ? null : prev)), 1800);
   };
 
   return (
-    <div className="space-y-6">
-      {/* Compact Conversation Toolbar */}
-      <div className="flex flex-wrap items-center justify-between gap-3">
-        <div className="flex items-center gap-2">
-          <History className="h-4 w-4 text-cogniva-subtle" />
+    /* Reference Image 2 Inspired: Clean Split Knowledge Context + AI Assistant */
+    <div className="grid gap-6 lg:grid-cols-12">
+      {/* Left Pane: Upload & Active Knowledge Context (4 cols) */}
+      <Card className="flex h-fit flex-col gap-4 p-5 lg:col-span-4">
+        <div className="flex items-center justify-between">
+          <h2 className="text-sm font-semibold text-cogniva-text">Upload Knowledge</h2>
           <select
-            aria-label="Conversation history"
-            value={activeConversation?.id ?? ''}
-            onChange={(e) => {
-              setActiveConversationId(e.target.value);
-              setSelectedCitationId(null);
-            }}
-            className="max-w-xs truncate rounded-xl border border-white/[0.08] bg-cogniva-card px-3 py-1.5 text-xs font-medium text-cogniva-text focus:border-cogniva-primary focus:outline-none sm:max-w-md"
+            aria-label="Focus collection"
+            value={focusCollection}
+            onChange={(e) => setFocusCollection(e.target.value)}
+            className="rounded-lg border border-cogniva-border bg-cogniva-cardAlt px-2.5 py-1 text-xs text-cogniva-text focus:border-cogniva-primary focus:outline-none"
           >
-            {conversations.map((conv) => (
-              <option key={conv.id} value={conv.id} className="bg-cogniva-card">
-                {conv.title}
+            <option value="All Collections" className="bg-cogniva-card">
+              All Collections
+            </option>
+            {collections.map((col) => (
+              <option key={col} value={col} className="bg-cogniva-card">
+                {col}
               </option>
             ))}
           </select>
@@ -120,332 +117,255 @@ export const AskAIPage: React.FC = () => {
 
         <button
           type="button"
-          onClick={() => {
-            createNewConversation(focusCollection);
-            setSelectedCitationId(null);
-          }}
-          className="inline-flex items-center gap-1.5 rounded-xl border border-white/[0.08] bg-cogniva-card px-3.5 py-1.5 text-xs font-medium text-cogniva-text transition hover:bg-white/[0.05]"
+          onClick={() => fileInputRef.current?.click()}
+          className="flex flex-col items-center justify-center rounded-2xl border border-dashed border-cogniva-border bg-cogniva-cardAlt/60 px-4 py-6 text-center transition hover:border-cogniva-primary/60"
         >
-          <MessageSquarePlus className="h-3.5 w-3.5 text-cogniva-secondary" />
-          New Chat
+          <UploadCloud className="h-5 w-5 text-cogniva-muted" />
+          <span className="mt-2 text-xs font-medium text-cogniva-text">
+            Click to upload document
+          </span>
+          <span className="mt-0.5 text-[11px] text-cogniva-subtle">
+            PDF, DOCX, or TXT (max 25 MB)
+          </span>
         </button>
-      </div>
 
-      {/* Clean Prompt Composer */}
-      <Card className="p-4 sm:p-5">
-        <form onSubmit={handleSubmit} className="space-y-3">
-          <textarea
-            rows={2}
-            value={promptInput}
-            onChange={(e) => setPromptInput(e.target.value)}
-            onKeyDown={(e) => {
-              if ((e.ctrlKey || e.metaKey) && e.key === 'Enter') {
-                e.preventDefault();
-                handleSubmit(e);
-              }
-            }}
-            placeholder="Ask a question about your uploaded documents... (Ctrl+Enter to send)"
-            className="w-full resize-none rounded-xl border border-white/[0.08] bg-cogniva-bg/70 px-4 py-3 text-sm text-cogniva-text placeholder:text-cogniva-subtle focus:border-cogniva-primary focus:outline-none"
-          />
+        <input
+          ref={fileInputRef}
+          type="file"
+          accept=".pdf,.docx,.txt"
+          onChange={(e) => {
+            handleQuickUpload(e.target.files);
+            e.target.value = '';
+          }}
+          className="hidden"
+          aria-label="Upload file for AI chat"
+        />
 
-          <div className="flex flex-wrap items-center justify-between gap-2.5">
-            <div className="flex flex-wrap items-center gap-2">
-              <div className="flex items-center gap-1.5 rounded-xl border border-white/[0.08] bg-white/[0.03] px-3 py-1.5 text-xs text-cogniva-muted">
-                <Sparkles className="h-3.5 w-3.5 text-cogniva-secondary" />
-                <select
-                  aria-label="Focus collection"
-                  value={focusCollection}
-                  onChange={(e) => setFocusCollection(e.target.value)}
-                  className="bg-transparent font-medium text-cogniva-text focus:outline-none"
-                >
-                  <option value="All Collections" className="bg-cogniva-card">
-                    All Collections
-                  </option>
-                  {collections.map((col) => (
-                    <option key={col} value={col} className="bg-cogniva-card">
-                      {col}
-                    </option>
-                  ))}
-                </select>
-              </div>
+        {uploadMsg && (
+          <p className="text-xs font-medium text-cogniva-primary dark:text-cogniva-secondary">
+            {uploadMsg}
+          </p>
+        )}
 
-              <button
-                type="button"
-                onClick={() => navigate('/documents')}
-                className="inline-flex items-center gap-1.5 rounded-xl border border-white/[0.08] bg-white/[0.03] px-3 py-1.5 text-xs font-medium text-cogniva-muted transition hover:text-cogniva-text"
-              >
-                <Paperclip className="h-3.5 w-3.5 text-cogniva-secondary" />
-                Attach Docs
-              </button>
-            </div>
-
-            <button
-              type="submit"
-              className="inline-flex items-center gap-1.5 rounded-xl bg-cogniva-primary px-5 py-2 text-xs font-semibold text-white transition hover:bg-cogniva-primaryHover"
-            >
-              <Sparkles className="h-3.5 w-3.5" />
-              Ask AI
-            </button>
+        <div>
+          <div className="mb-2 flex items-center justify-between text-[11px] font-semibold uppercase tracking-wider text-cogniva-subtle">
+            <span>Indexed Files ({scopedDocs.length})</span>
+            <span>Status</span>
           </div>
-        </form>
+          <div className="divide-y divide-cogniva-border">
+            {scopedDocs.slice(0, 6).map((doc) => (
+              <div
+                key={doc.id}
+                className="flex items-center justify-between gap-2 py-2.5 text-xs"
+              >
+                <span className="flex min-w-0 items-center gap-2 font-medium text-cogniva-text">
+                  <FileText className="h-3.5 w-3.5 shrink-0 text-cogniva-primary dark:text-cogniva-secondary" />
+                  <span className="truncate">{doc.name}</span>
+                </span>
+                <Badge tone={doc.status === 'Indexed' ? 'success' : 'warning'}>
+                  {doc.status}
+                </Badge>
+              </div>
+            ))}
+          </div>
+        </div>
       </Card>
 
-      {/* Main Split: Thread (2 cols) + Unified Sources Panel (1 col) */}
-      <div className="grid gap-6 xl:grid-cols-3">
-        <div className="space-y-4 xl:col-span-2">
-          {!activeConversation || activeConversation.messages.length === 0 ? (
-            <Card className="p-8 text-center">
-              <Sparkles className="mx-auto h-7 w-7 text-cogniva-secondary" />
-              <h2 className="mt-3 text-base font-semibold text-cogniva-text">
-                Ask Anything Across Your Documents
-              </h2>
-              <p className="mx-auto mt-1.5 max-w-md text-xs leading-relaxed text-cogniva-muted">
-                Every answer is grounded in your uploaded workspace files with page-level
-                citations on the right.
+      {/* Right Pane: AI Assistant Chat & Inline Citations (8 cols) */}
+      <Card className="flex min-h-[560px] flex-col justify-between overflow-hidden lg:col-span-8">
+        {/* Assistant Header */}
+        <div className="flex flex-wrap items-center justify-between gap-3 border-b border-cogniva-border px-5 py-3.5">
+          <div className="flex items-center gap-2.5">
+            <div className="flex h-8 w-8 items-center justify-center rounded-full bg-cogniva-primary text-white">
+              <Sparkles className="h-4 w-4" />
+            </div>
+            <div>
+              <h2 className="text-sm font-semibold text-cogniva-text">AI Assistant</h2>
+              <p className="flex items-center gap-1.5 text-[11px] text-emerald-600 dark:text-emerald-400">
+                <span className="h-1.5 w-1.5 rounded-full bg-emerald-500" />
+                Grounded RAG Ready
               </p>
-              <div className="mt-5 flex flex-wrap justify-center gap-2">
-                {SUGGESTED_QUESTIONS.map((q) => (
-                  <button
-                    key={q}
-                    type="button"
-                    onClick={() => handleSuggestedClick(q)}
-                    className="rounded-xl border border-white/[0.08] bg-white/[0.03] px-3 py-1.5 text-xs text-cogniva-muted transition hover:border-cogniva-primary/40 hover:text-cogniva-text"
-                  >
-                    {q}
-                  </button>
-                ))}
-              </div>
-            </Card>
+            </div>
+          </div>
+
+          <div className="flex items-center gap-2">
+            <select
+              aria-label="Conversation history"
+              value={activeConversation?.id ?? ''}
+              onChange={(e) => setActiveConversationId(e.target.value)}
+              className="max-w-[200px] truncate rounded-xl border border-cogniva-border bg-cogniva-cardAlt px-3 py-1.5 text-xs text-cogniva-text focus:border-cogniva-primary focus:outline-none"
+            >
+              {conversations.map((conv) => (
+                <option key={conv.id} value={conv.id} className="bg-cogniva-card">
+                  {conv.title}
+                </option>
+              ))}
+            </select>
+            <button
+              type="button"
+              onClick={() => createNewConversation(focusCollection)}
+              className="inline-flex items-center gap-1 rounded-xl border border-cogniva-border bg-cogniva-card px-3 py-1.5 text-xs font-medium text-cogniva-text hover:bg-cogniva-cardAlt"
+            >
+              <MessageSquarePlus className="h-3.5 w-3.5 text-cogniva-primary dark:text-cogniva-secondary" />
+              New
+            </button>
+          </div>
+        </div>
+
+        {/* Chat Messages */}
+        <div className="flex-1 space-y-4 overflow-y-auto p-5">
+          {!activeConversation || activeConversation.messages.length === 0 ? (
+            <div className="py-14 text-center">
+              <Sparkles className="mx-auto h-7 w-7 text-cogniva-primary dark:text-cogniva-secondary" />
+              <p className="mt-3 text-sm font-semibold text-cogniva-text">
+                Ask anything about your documents
+              </p>
+              <p className="mt-1 text-xs text-cogniva-muted">
+                Every response cites exact filenames and page numbers.
+              </p>
+            </div>
           ) : (
             activeConversation.messages.map((msg) =>
               msg.role === 'user' ? (
-                <div
-                  key={msg.id}
-                  className="flex items-center justify-between gap-3 rounded-2xl border border-white/[0.06] bg-white/[0.03] px-5 py-3.5"
-                >
-                  <span className="text-sm font-medium text-cogniva-text">{msg.content}</span>
-                  <span className="shrink-0 text-[11px] text-cogniva-subtle">
-                    {msg.timestamp}
-                  </span>
+                <div key={msg.id} className="flex justify-end">
+                  <div className="max-w-lg rounded-2xl bg-slate-900 px-4 py-2.5 text-sm text-white dark:bg-cogniva-primary">
+                    {msg.content}
+                  </div>
                 </div>
               ) : (
-                <Card key={msg.id} className="p-6">
-                  <div className="flex flex-wrap items-center justify-between gap-3">
-                    <div className="flex items-center gap-2.5">
-                      <div className="flex h-7 w-7 items-center justify-center rounded-lg bg-cogniva-primary/15 text-cogniva-secondary">
-                        <Sparkles className="h-3.5 w-3.5" />
-                      </div>
-                      <span className="text-sm font-semibold text-cogniva-text">AI Answer</span>
-                      <span className="text-xs text-cogniva-subtle">
-                        {msg.responseTimeSec !== undefined && `${msg.responseTimeSec}s`}
+                <div key={msg.id} className="space-y-3">
+                  <div className="rounded-2xl border border-cogniva-border bg-cogniva-cardAlt p-4 sm:p-5">
+                    <div className="mb-2.5 flex items-center justify-between gap-2">
+                      <span className="text-xs font-semibold text-cogniva-text">
+                        AI Answer
                       </span>
+                      {msg.isGroundedMatch === false ? (
+                        <Badge tone="warning">No Grounded Match</Badge>
+                      ) : (
+                        <Badge tone="success">{msg.confidence ?? 90}% confidence</Badge>
+                      )}
                     </div>
 
-                    {msg.isGroundedMatch === false ? (
-                      <Badge tone="warning">No Grounded Match</Badge>
-                    ) : (
-                      <Badge tone="success">
-                        {msg.confidence ?? 90}% confidence
-                      </Badge>
-                    )}
-                  </div>
+                    <p className="text-sm leading-relaxed text-cogniva-text">{msg.content}</p>
 
-                  <p className="mt-4 text-sm leading-relaxed text-cogniva-text">{msg.content}</p>
-
-                  {msg.keyPoints && msg.keyPoints.length > 0 && (
-                    <div className="mt-5">
-                      <h3 className="text-[11px] font-semibold uppercase tracking-wider text-cogniva-secondary">
-                        Key points
-                      </h3>
-                      <ul className="mt-2 space-y-2 text-sm text-cogniva-muted">
+                    {msg.keyPoints && msg.keyPoints.length > 0 && (
+                      <ul className="mt-3 space-y-1.5 text-xs leading-relaxed text-cogniva-muted">
                         {msg.keyPoints.map((point) => (
-                          <li key={point} className="flex items-start gap-2.5">
-                            <span className="mt-2 h-1.5 w-1.5 shrink-0 rounded-full bg-cogniva-secondary" />
+                          <li key={point} className="flex items-start gap-2">
+                            <span className="mt-1.5 h-1.5 w-1.5 shrink-0 rounded-full bg-cogniva-primary dark:bg-cogniva-secondary" />
                             <span>{point}</span>
                           </li>
                         ))}
                       </ul>
+                    )}
+
+                    {/* Inline Citations */}
+                    {msg.citations && msg.citations.length > 0 && (
+                      <div className="mt-4 border-t border-cogniva-border pt-3">
+                        <h3 className="text-[11px] font-semibold uppercase tracking-wider text-cogniva-subtle">
+                          Sources
+                        </h3>
+                        <div className="mt-2 flex flex-wrap gap-2">
+                          {msg.citations.map((cit, idx) => (
+                            <span
+                              key={cit.id}
+                              title={cit.excerpt}
+                              className="inline-flex items-center gap-1.5 rounded-lg border border-cogniva-border bg-cogniva-card px-2.5 py-1 text-[11px] text-cogniva-text"
+                            >
+                              <span className="font-semibold text-cogniva-primary dark:text-cogniva-secondary">
+                                [{idx + 1}]
+                              </span>
+                              {cit.documentName} &bull; Page {cit.pageNumber}
+                            </span>
+                          ))}
+                        </div>
+                      </div>
+                    )}
+
+                    {/* Minimal Action Buttons */}
+                    <div className="mt-3 flex items-center gap-2 pt-1">
+                      <button
+                        type="button"
+                        onClick={() => handleCopy(msg.id, msg.content, msg.keyPoints)}
+                        className="inline-flex items-center gap-1 rounded-lg px-2 py-1 text-[11px] text-cogniva-muted hover:bg-cogniva-card hover:text-cogniva-text"
+                      >
+                        {copiedId === msg.id ? (
+                          <>
+                            <Check className="h-3 w-3 text-emerald-500" />
+                            Copied
+                          </>
+                        ) : (
+                          <>
+                            <Copy className="h-3 w-3" />
+                            Copy
+                          </>
+                        )}
+                      </button>
+
+                      <button
+                        type="button"
+                        onClick={() =>
+                          activeConversation &&
+                          setMessageFeedback(activeConversation.id, msg.id, 'up')
+                        }
+                        className={`inline-flex items-center gap-1 rounded-lg px-2 py-1 text-[11px] ${
+                          msg.feedback === 'up'
+                            ? 'bg-emerald-500/15 text-emerald-600 dark:text-emerald-400'
+                            : 'text-cogniva-muted hover:bg-cogniva-card'
+                        }`}
+                      >
+                        <ThumbsUp className="h-3 w-3" />
+                        Helpful
+                      </button>
+
+                      <button
+                        type="button"
+                        onClick={() =>
+                          activeConversation &&
+                          setMessageFeedback(activeConversation.id, msg.id, 'down')
+                        }
+                        className={`inline-flex items-center gap-1 rounded-lg px-2 py-1 text-[11px] ${
+                          msg.feedback === 'down'
+                            ? 'bg-rose-500/15 text-rose-600 dark:text-rose-400'
+                            : 'text-cogniva-muted hover:bg-cogniva-card'
+                        }`}
+                      >
+                        <ThumbsDown className="h-3 w-3" />
+                      </button>
                     </div>
-                  )}
-
-                  {msg.relatedDocs && msg.relatedDocs.length > 0 && (
-                    <div className="mt-5 flex flex-wrap items-center gap-2">
-                      <span className="text-xs text-cogniva-subtle">Sources:</span>
-                      {msg.relatedDocs.map((docName) => (
-                        <button
-                          key={docName}
-                          type="button"
-                          onClick={() => navigate('/documents')}
-                          className="inline-flex items-center gap-1.5 rounded-lg bg-white/[0.04] px-2.5 py-1 text-xs text-cogniva-secondary hover:bg-white/[0.08]"
-                        >
-                          <BookOpen className="h-3 w-3" />
-                          {docName}
-                        </button>
-                      ))}
-                    </div>
-                  )}
-
-                  {/* Minimal Action Bar */}
-                  <div className="mt-5 flex flex-wrap items-center gap-2 border-t border-white/[0.06] pt-4">
-                    <button
-                      type="button"
-                      onClick={() => handleCopy(msg.id, msg.content, msg.keyPoints)}
-                      className="inline-flex items-center gap-1.5 rounded-lg px-2.5 py-1.5 text-xs text-cogniva-muted hover:bg-white/[0.05] hover:text-cogniva-text"
-                    >
-                      {copiedId === msg.id ? (
-                        <>
-                          <Check className="h-3.5 w-3.5 text-cogniva-success" />
-                          Copied
-                        </>
-                      ) : (
-                        <>
-                          <Copy className="h-3.5 w-3.5" />
-                          Copy
-                        </>
-                      )}
-                    </button>
-
-                    <button
-                      type="button"
-                      onClick={() =>
-                        activeConversation &&
-                        setMessageFeedback(activeConversation.id, msg.id, 'up')
-                      }
-                      className={`inline-flex items-center gap-1.5 rounded-lg px-2.5 py-1.5 text-xs transition ${
-                        msg.feedback === 'up'
-                          ? 'bg-cogniva-success/15 text-cogniva-success'
-                          : 'text-cogniva-muted hover:bg-white/[0.05] hover:text-cogniva-text'
-                      }`}
-                    >
-                      <ThumbsUp className="h-3.5 w-3.5" />
-                      Helpful
-                    </button>
-
-                    <button
-                      type="button"
-                      onClick={() =>
-                        activeConversation &&
-                        setMessageFeedback(activeConversation.id, msg.id, 'down')
-                      }
-                      className={`inline-flex items-center gap-1.5 rounded-lg px-2.5 py-1.5 text-xs transition ${
-                        msg.feedback === 'down'
-                          ? 'bg-cogniva-error/15 text-cogniva-error'
-                          : 'text-cogniva-muted hover:bg-white/[0.05] hover:text-cogniva-text'
-                      }`}
-                    >
-                      <ThumbsDown className="h-3.5 w-3.5" />
-                      Not useful
-                    </button>
                   </div>
-                </Card>
+                </div>
               )
             )
           )}
-
-          {/* Subtle Follow-Up Strip */}
-          {activeConversation && activeConversation.followUps.length > 0 && (
-            <div className="flex flex-wrap items-center gap-2 pt-1">
-              <span className="text-xs text-cogniva-subtle">Follow-up:</span>
-              {activeConversation.followUps.map((fq) => (
-                <button
-                  key={fq}
-                  type="button"
-                  onClick={() => handleSuggestedClick(fq)}
-                  className="rounded-xl border border-white/[0.07] bg-cogniva-card/70 px-3 py-1.5 text-xs text-cogniva-muted transition hover:border-cogniva-primary/40 hover:text-cogniva-text"
-                >
-                  {fq}
-                </button>
-              ))}
-            </div>
-          )}
         </div>
 
-        {/* Unified Right-Hand Sources Panel */}
-        <Card className="h-fit overflow-hidden">
-          <div className="grid grid-cols-3 divide-x divide-white/[0.06] border-b border-white/[0.06] bg-white/[0.02] text-center">
-            <div className="p-3.5">
-              <p className="text-[11px] text-cogniva-subtle">Response</p>
-              <p className="mt-1 text-base font-semibold tabular-nums text-cogniva-text">
-                {latestAssistantMessage?.responseTimeSec ?? 0}s
-              </p>
-            </div>
-            <div className="p-3.5">
-              <p className="text-[11px] text-cogniva-subtle">Sources</p>
-              <p className="mt-1 text-base font-semibold tabular-nums text-cogniva-text">
-                {activeCitations.length}
-              </p>
-            </div>
-            <div className="p-3.5">
-              <p className="text-[11px] text-cogniva-subtle">Confidence</p>
-              <p className="mt-1 text-base font-semibold tabular-nums text-cogniva-success">
-                {latestAssistantMessage?.confidence ?? 0}%
-              </p>
-            </div>
+        {/* Bottom Prompt Bar (Reference Image 2 Style) */}
+        <form
+          onSubmit={handleSubmit}
+          className="border-t border-cogniva-border bg-cogniva-card p-4"
+        >
+          <div className="flex items-center gap-2 rounded-xl border border-cogniva-border bg-cogniva-cardAlt px-3 py-2 focus-within:border-cogniva-primary">
+            <input
+              type="text"
+              value={promptInput}
+              onChange={(e) => setPromptInput(e.target.value)}
+              placeholder="Ask a question about your uploaded documents..."
+              className="flex-1 bg-transparent text-sm text-cogniva-text placeholder:text-cogniva-subtle focus:outline-none"
+            />
+            <button
+              type="submit"
+              aria-label="Send question"
+              className="inline-flex h-8 w-8 items-center justify-center rounded-lg bg-slate-900 text-white transition hover:bg-cogniva-primary dark:bg-cogniva-primary dark:hover:bg-cogniva-primaryHover"
+            >
+              <Send className="h-3.5 w-3.5" />
+            </button>
           </div>
-
-          <div className="p-5">
-            <div className="mb-3 flex items-center justify-between">
-              <h2 className="text-sm font-semibold text-cogniva-text">Sources</h2>
-              <span className="text-xs text-cogniva-subtle">
-                {activeCitations.length} cited
-              </span>
-            </div>
-
-            {activeCitations.length === 0 ? (
-              <div className="py-8 text-center">
-                <FileText className="mx-auto h-6 w-6 text-cogniva-subtle" />
-                <p className="mt-2 text-xs text-cogniva-muted">
-                  No document passages cited for this reply.
-                </p>
-              </div>
-            ) : (
-              <div className="divide-y divide-white/[0.06]">
-                {activeCitations.map((cit, index) => {
-                  const isFocused = selectedCitationId === cit.id;
-                  return (
-                    <button
-                      key={cit.id}
-                      type="button"
-                      onClick={() =>
-                        setSelectedCitationId((prev) => (prev === cit.id ? null : cit.id))
-                      }
-                      className={`w-full py-3.5 text-left transition first:pt-1 last:pb-0 ${
-                        isFocused ? 'text-cogniva-text' : 'hover:opacity-90'
-                      }`}
-                    >
-                      <div className="flex items-start gap-2.5">
-                        <span className="mt-0.5 flex h-5 w-5 shrink-0 items-center justify-center rounded-md bg-white/[0.06] text-[11px] font-semibold text-cogniva-secondary">
-                          {index + 1}
-                        </span>
-                        <div className="min-w-0 flex-1">
-                          <div className="flex items-center justify-between gap-2">
-                            <p className="truncate text-xs font-semibold text-cogniva-text">
-                              {cit.documentName}
-                            </p>
-                            <span className="font-mono text-[11px] text-cogniva-success">
-                              {Math.round(cit.score * 100)}%
-                            </span>
-                          </div>
-                          <p className="mt-0.5 text-[11px] text-cogniva-subtle">
-                            {cit.collection} &bull; Page {cit.pageNumber}
-                          </p>
-                          <p
-                            className={`mt-2 text-xs leading-relaxed text-cogniva-muted ${
-                              isFocused ? '' : 'line-clamp-2'
-                            }`}
-                          >
-                            &ldquo;{cit.excerpt}&rdquo;
-                          </p>
-                        </div>
-                      </div>
-                    </button>
-                  );
-                })}
-              </div>
-            )}
-          </div>
-        </Card>
-      </div>
+          <p className="mt-2 text-center text-[10px] text-cogniva-subtle">
+            Answers are grounded in your documents. Verify citations above.
+          </p>
+        </form>
+      </Card>
     </div>
   );
 };

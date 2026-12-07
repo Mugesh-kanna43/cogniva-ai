@@ -1,4 +1,4 @@
-import React, { createContext, useContext, useState } from 'react';
+import React, { createContext, useContext, useEffect, useState } from 'react';
 import {
   DEFAULT_AI_SETTINGS,
   PREVIEW_COLLECTIONS,
@@ -24,7 +24,12 @@ interface UserProfileState {
   initials: string;
 }
 
+export type ThemeMode = 'light' | 'dark';
+
 interface WorkspaceContextValue {
+  theme: ThemeMode;
+  setTheme: (theme: ThemeMode) => void;
+  toggleTheme: () => void;
   userProfile: UserProfileState;
   updateUserProfile: (patch: Partial<UserProfileState>) => void;
   aiSettings: AISettings;
@@ -159,6 +164,29 @@ function buildPreviewReply(
 export const WorkspaceProvider: React.FC<{ children: React.ReactNode }> = ({
   children,
 }) => {
+  const [theme, setThemeState] = useState<ThemeMode>(() => {
+    try {
+      const saved = localStorage.getItem('cogniva-theme');
+      if (saved === 'dark' || saved === 'light') return saved;
+    } catch {
+      // Ignore storage access errors in restricted environments
+    }
+    return 'light';
+  });
+
+  useEffect(() => {
+    document.documentElement.classList.toggle('dark', theme === 'dark');
+    try {
+      localStorage.setItem('cogniva-theme', theme);
+    } catch {
+      // Ignore storage write errors
+    }
+  }, [theme]);
+
+  const setTheme = (next: ThemeMode) => setThemeState(next);
+  const toggleTheme = () =>
+    setThemeState((prev) => (prev === 'light' ? 'dark' : 'light'));
+
   const [userProfile, setUserProfile] = useState<UserProfileState>(PREVIEW_USER);
   const [aiSettings, setAISettings] = useState<AISettings>(DEFAULT_AI_SETTINGS);
   const [documents, setDocuments] = useState<DocumentItem[]>(PREVIEW_DOCUMENTS);
@@ -406,6 +434,9 @@ export const WorkspaceProvider: React.FC<{ children: React.ReactNode }> = ({
   return (
     <WorkspaceContext.Provider
       value={{
+        theme,
+        setTheme,
+        toggleTheme,
         userProfile,
         updateUserProfile,
         aiSettings,
