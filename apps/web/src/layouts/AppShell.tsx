@@ -2,23 +2,18 @@ import React, { useState } from 'react';
 import { NavLink, Outlet, useLocation, useNavigate } from 'react-router-dom';
 import {
   BarChart3,
-  Bell,
   BookOpen,
   ChevronDown,
   FileSearch,
   FolderKanban,
-  HelpCircle,
   LayoutDashboard,
   LogOut,
   Menu,
-  MessageSquareText,
   Settings,
   Sparkles,
-  Upload,
   X,
 } from 'lucide-react';
 import { CognivaLogo } from '../components/ui/CognivaLogo';
-import { Badge } from '../components/ui/Primitives';
 import { useWorkspace } from '../context/WorkspaceContext';
 import { PREVIEW_WORKSPACES } from '../data/previewData';
 
@@ -41,31 +36,31 @@ const NAV_ITEMS: NavItem[] = [
 const PAGE_META: Record<string, { title: string; subtitle: string }> = {
   '/dashboard': {
     title: 'Knowledge Command Center',
-    subtitle: 'Overview of your indexed documents, AI conversations, and system readiness.',
+    subtitle: 'Workspace overview, activity, and system readiness.',
   },
   '/chat': {
     title: 'Ask AI',
-    subtitle: 'Get grounded answers with page-level citations from your uploaded documents.',
+    subtitle: 'Grounded answers with page-level source citations.',
   },
   '/documents': {
     title: 'Document Library',
-    subtitle: 'Upload, inspect, filter, and organize PDF, DOCX, and TXT files.',
+    subtitle: 'Upload, inspect, and organize your knowledge base.',
   },
   '/research': {
     title: 'Research Workspace',
-    subtitle: 'Compare multiple documents and generate structured research reports.',
+    subtitle: 'Compare documents and synthesize structured reports.',
   },
   '/collections': {
     title: 'Collections',
-    subtitle: 'Group related knowledge into scoped collections for targeted retrieval.',
+    subtitle: 'Organize documents into scoped retrieval spaces.',
   },
   '/analytics': {
     title: 'Analytics',
-    subtitle: 'Monitor query trends, retrieval latency, and processing metrics.',
+    subtitle: 'Latency, format distribution, and collection activity.',
   },
   '/settings': {
     title: 'Settings',
-    subtitle: 'Manage workspace preferences, profile, and local AI model settings.',
+    subtitle: 'Profile, local model sizing, and interface preferences.',
   },
 };
 
@@ -85,9 +80,9 @@ export const AppShell: React.FC = () => {
     PREVIEW_WORKSPACES.find((w) => w.id === workspaceId) ?? PREVIEW_WORKSPACES[0];
 
   const SidebarContent = (
-    <div className="flex h-full flex-col justify-between bg-cogniva-sidebar px-3.5 py-4">
+    <div className="flex h-full flex-col justify-between bg-cogniva-sidebar px-3.5 py-5">
       <div>
-        <div className="flex items-center justify-between px-1.5">
+        <div className="flex items-center justify-between px-2">
           <button
             type="button"
             onClick={() => navigate('/')}
@@ -99,7 +94,7 @@ export const AppShell: React.FC = () => {
           <button
             type="button"
             onClick={() => setMobileOpen(false)}
-            className="rounded-lg p-1.5 text-cogniva-muted hover:bg-cogniva-cardAlt hover:text-cogniva-text lg:hidden"
+            className="rounded-lg p-1.5 text-cogniva-muted hover:bg-white/[0.05] hover:text-cogniva-text lg:hidden"
             aria-label="Close navigation"
           >
             <X className="h-5 w-5" />
@@ -107,7 +102,7 @@ export const AppShell: React.FC = () => {
         </div>
 
         {/* Workspace Switcher */}
-        <div className="mt-5">
+        <div className="mt-6 px-1">
           <label htmlFor="workspace-select" className="sr-only">
             Active workspace
           </label>
@@ -116,75 +111,76 @@ export const AppShell: React.FC = () => {
               id="workspace-select"
               value={workspaceId}
               onChange={(e) => setWorkspaceId(e.target.value)}
-              className="w-full appearance-none rounded-xl border border-cogniva-border bg-cogniva-card px-3 py-2.5 pr-8 text-xs font-medium text-cogniva-text transition hover:border-cogniva-secondary/40 focus:border-cogniva-primary focus:outline-none"
+              className="w-full appearance-none rounded-xl border border-white/[0.08] bg-white/[0.03] px-3 py-2 pr-8 text-xs font-medium text-cogniva-text transition hover:border-white/[0.15] focus:border-cogniva-primary focus:outline-none"
             >
               {PREVIEW_WORKSPACES.map((ws) => (
-                <option key={ws.id} value={ws.id}>
-                  {ws.name} ({ws.docs} docs)
+                <option key={ws.id} value={ws.id} className="bg-cogniva-card">
+                  {ws.name}
                 </option>
               ))}
             </select>
-            <ChevronDown className="pointer-events-none absolute right-2.5 top-1/2 h-4 w-4 -translate-y-1/2 text-cogniva-muted" />
+            <ChevronDown className="pointer-events-none absolute right-2.5 top-1/2 h-3.5 w-3.5 -translate-y-1/2 text-cogniva-muted" />
           </div>
         </div>
 
         {/* Navigation Links */}
-        <nav className="mt-5 space-y-1" aria-label="Primary navigation">
+        <nav className="mt-6 space-y-1" aria-label="Primary navigation">
           {NAV_ITEMS.map(({ to, label, icon: Icon }) => (
             <NavLink
               key={to}
               to={to}
               onClick={() => setMobileOpen(false)}
               className={({ isActive }) =>
-                `flex items-center gap-3 rounded-xl px-3 py-2.5 text-sm font-medium transition ${
+                `flex items-center gap-3 rounded-xl px-3 py-2 text-[13px] font-medium transition ${
                   isActive
-                    ? 'border border-cogniva-primary/35 bg-cogniva-primary/15 text-cogniva-text shadow-sm'
-                    : 'border border-transparent text-cogniva-muted hover:bg-cogniva-cardAlt/70 hover:text-cogniva-text'
+                    ? 'bg-cogniva-primary/15 text-cogniva-text'
+                    : 'text-cogniva-muted hover:bg-white/[0.04] hover:text-cogniva-text'
                 }`
               }
             >
-              <Icon className="h-4 w-4 shrink-0 text-cogniva-secondary" />
-              <span>{label}</span>
+              {({ isActive }) => (
+                <>
+                  <Icon
+                    className={`h-4 w-4 shrink-0 ${
+                      isActive ? 'text-cogniva-secondary' : 'text-cogniva-subtle'
+                    }`}
+                  />
+                  <span>{label}</span>
+                </>
+              )}
             </NavLink>
           ))}
         </nav>
       </div>
 
-      {/* Bottom Usage & Profile Stack */}
-      <div className="space-y-3 pt-4">
-        <div className="rounded-2xl border border-cogniva-border bg-cogniva-card p-3.5">
-          <div className="flex items-center justify-between">
-            <span className="inline-flex items-center gap-1.5 text-xs font-semibold text-cogniva-secondary">
-              <MessageSquareText className="h-3.5 w-3.5" />
-              UI Preview Mode
+      {/* Minimal Bottom Footer */}
+      <div className="space-y-4 border-t border-white/[0.06] pt-4">
+        <div className="px-2">
+          <div className="flex items-center justify-between text-[11px] text-cogniva-muted">
+            <span className="truncate">{activeWorkspace.name}</span>
+            <span className="tabular-nums text-cogniva-subtle">
+              {documents.length} / 100 docs
             </span>
-            <Badge tone="primary">Phase 1</Badge>
           </div>
-          <div className="mt-2.5 flex items-center justify-between text-[11px] text-cogniva-muted">
-            <span>{activeWorkspace.name}</span>
-            <span>{documents.length} / 100 docs</span>
-          </div>
-          <div className="mt-1.5 h-1.5 w-full overflow-hidden rounded-full bg-cogniva-cardAlt">
+          <div className="mt-2 h-1 w-full overflow-hidden rounded-full bg-white/[0.06]">
             <div
               className="h-full rounded-full bg-gradient-to-r from-cogniva-primary to-cogniva-secondary"
               style={{ width: `${Math.min(100, Math.max(4, documents.length))}%` }}
             />
           </div>
-          <p className="mt-2 text-[11px] text-cogniva-subtle">
-            Local preview data — API connects in Phase 8.
-          </p>
+          <p className="mt-2 text-[11px] text-cogniva-subtle">Phase 1 UI Preview</p>
         </div>
 
-        <div className="flex items-center justify-between rounded-2xl border border-cogniva-border bg-cogniva-card p-3">
+        <div className="flex items-center justify-between rounded-xl px-2 py-1.5 transition hover:bg-white/[0.03]">
           <div className="flex min-w-0 items-center gap-2.5">
-            <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-cogniva-primary/20 text-xs font-semibold text-cogniva-secondary">
+            <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-cogniva-primary/20 text-xs font-semibold text-cogniva-secondary">
               {userProfile.initials}
             </div>
             <div className="min-w-0">
-              <p className="truncate text-xs font-semibold text-cogniva-text">
+              <p className="truncate text-xs font-medium text-cogniva-text">
                 {userProfile.name}
               </p>
-              <p className="truncate text-[11px] text-cogniva-muted">
+              <p className="truncate text-[11px] text-cogniva-subtle">
                 {userProfile.email}
               </p>
             </div>
@@ -192,11 +188,11 @@ export const AppShell: React.FC = () => {
           <button
             type="button"
             onClick={() => navigate('/login')}
-            className="rounded-lg p-1.5 text-cogniva-muted hover:bg-cogniva-cardAlt hover:text-cogniva-text"
-            title="Sign out / Switch account"
+            className="rounded-lg p-1.5 text-cogniva-subtle hover:bg-white/[0.05] hover:text-cogniva-text"
+            title="Sign out"
             aria-label="Sign out"
           >
-            <LogOut className="h-4 w-4" />
+            <LogOut className="h-3.5 w-3.5" />
           </button>
         </div>
       </div>
@@ -206,7 +202,7 @@ export const AppShell: React.FC = () => {
   return (
     <div className="flex min-h-screen bg-cogniva-bg text-cogniva-text">
       {/* Desktop Sidebar */}
-      <aside className="hidden w-64 shrink-0 border-r border-cogniva-border lg:block">
+      <aside className="hidden w-60 shrink-0 border-r border-white/[0.06] lg:block">
         <div className="sticky top-0 h-screen">{SidebarContent}</div>
       </aside>
 
@@ -218,7 +214,7 @@ export const AppShell: React.FC = () => {
             onClick={() => setMobileOpen(false)}
             aria-hidden="true"
           />
-          <div className="relative z-10 h-full w-72 border-r border-cogniva-border">
+          <div className="relative z-10 h-full w-64 border-r border-white/[0.08]">
             {SidebarContent}
           </div>
         </div>
@@ -226,19 +222,19 @@ export const AppShell: React.FC = () => {
 
       {/* Main Content */}
       <div className="flex min-w-0 flex-1 flex-col">
-        <header className="sticky top-0 z-30 border-b border-cogniva-border bg-cogniva-bg/90 px-4 py-3.5 backdrop-blur-md sm:px-6 lg:px-8">
-          <div className="flex items-center justify-between gap-4">
+        <header className="sticky top-0 z-30 border-b border-white/[0.06] bg-cogniva-bg/85 px-4 py-3.5 backdrop-blur-md sm:px-8">
+          <div className="mx-auto flex max-w-6xl items-center justify-between gap-4">
             <div className="flex min-w-0 items-center gap-3">
               <button
                 type="button"
                 onClick={() => setMobileOpen(true)}
-                className="rounded-xl border border-cogniva-border bg-cogniva-card p-2 text-cogniva-muted hover:text-cogniva-text lg:hidden"
+                className="rounded-xl border border-white/[0.08] bg-cogniva-card p-2 text-cogniva-muted hover:text-cogniva-text lg:hidden"
                 aria-label="Open navigation"
               >
-                <Menu className="h-5 w-5" />
+                <Menu className="h-4 w-4" />
               </button>
               <div className="min-w-0">
-                <h1 className="truncate text-lg font-semibold tracking-tight text-cogniva-text sm:text-xl">
+                <h1 className="truncate text-base font-semibold tracking-tight text-cogniva-text sm:text-lg">
                   {meta.title}
                 </h1>
                 <p className="hidden truncate text-xs text-cogniva-muted sm:block">
@@ -247,44 +243,20 @@ export const AppShell: React.FC = () => {
               </div>
             </div>
 
-            <div className="flex items-center gap-2.5">
-              <button
-                type="button"
-                onClick={() => navigate('/documents')}
-                className="hidden items-center gap-2 rounded-xl border border-cogniva-border bg-cogniva-card px-3 py-2 text-xs font-medium text-cogniva-text transition hover:border-cogniva-secondary/40 hover:bg-cogniva-cardAlt sm:inline-flex"
-              >
-                <Upload className="h-3.5 w-3.5 text-cogniva-secondary" />
-                Upload Doc
-              </button>
+            {location.pathname !== '/chat' && (
               <button
                 type="button"
                 onClick={() => navigate('/chat')}
-                className="inline-flex items-center gap-2 rounded-xl bg-cogniva-primary px-3.5 py-2 text-xs font-semibold text-white shadow-glow transition hover:bg-cogniva-primaryHover"
+                className="inline-flex shrink-0 items-center gap-1.5 rounded-xl bg-cogniva-primary px-3.5 py-2 text-xs font-semibold text-white transition hover:bg-cogniva-primaryHover"
               >
                 <Sparkles className="h-3.5 w-3.5" />
                 Ask AI
               </button>
-              <button
-                type="button"
-                onClick={() => navigate('/settings')}
-                className="hidden rounded-xl border border-cogniva-border bg-cogniva-card p-2 text-cogniva-muted hover:text-cogniva-text md:inline-flex"
-                aria-label="Help and documentation"
-              >
-                <HelpCircle className="h-4 w-4" />
-              </button>
-              <button
-                type="button"
-                className="relative rounded-xl border border-cogniva-border bg-cogniva-card p-2 text-cogniva-muted hover:text-cogniva-text"
-                aria-label="Notifications"
-              >
-                <Bell className="h-4 w-4" />
-                <span className="absolute right-1.5 top-1.5 h-2 w-2 rounded-full bg-cogniva-primary" />
-              </button>
-            </div>
+            )}
           </div>
         </header>
 
-        <main className="mx-auto w-full max-w-7xl flex-1 px-4 py-6 sm:px-6 lg:px-8">
+        <main className="mx-auto w-full max-w-6xl flex-1 px-4 py-7 sm:px-8">
           <Outlet />
         </main>
       </div>

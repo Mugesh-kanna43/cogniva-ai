@@ -79,3 +79,18 @@
   - `npm test` (`vitest run`): **8 passed / 8 total** (`apps/web/src/App.test.tsx`).
   - `npm run build` (`tsc -b && vite build`): **Passed** (`dist/` built in 18.22s).
 - **Next Step:** Present completed Phase 1 Web Frontend for review and confirm before starting **Phase 2 — Mobile Frontend (Expo)** or **Phase 3 — Backend (FastAPI)**.
+
+---
+
+## Entry 005 — Phase 1 UI Declutter & Enterprise Polish
+- **Date:** 2026-12-07
+- **Phase:** Phase 1 — Web Frontend Polish
+- **Actions Performed:**
+  1. Softened surface borders (`border-white/[0.07]`) and refined `Card`, `Badge`, and `StatCard` spacing in `apps/web/src/components/ui/Primitives.tsx` and `src/index.css`.
+  2. Streamlined `AppShell.tsx` (cleaner `w-60` sidebar, removed duplicate header actions and boxed sidebar footer clutter, expanded main reading area).
+  3. Replaced nested boxed lists with crisp `divide-y` hairline rows across `DashboardPage.tsx`, `DocumentsPage.tsx`, `AskAIPage.tsx`, `ResearchPage.tsx`, `CollectionsPage.tsx`, `AnalyticsPage.tsx`, and `SettingsPage.tsx` without removing any features.
+  4. Compacted `DocumentsPage` upload zone into a single-row dropstrip and unified the `AskAIPage` right-hand Sources panel + compact history selector.
+- **Tests Executed & Results:**
+  - `npm test` (`vitest run`): **8 passed / 8 total** (`apps/web/src/App.test.tsx`).
+  - `npm run build` (`tsc -b && vite build`): **Passed** (`dist/` built in 14.95s).
+- **Next Step:** User review of refreshed UI at `http://localhost:5173/`, then proceed to Phase 2 (Mobile) or Phase 3 (Backend) upon approval.

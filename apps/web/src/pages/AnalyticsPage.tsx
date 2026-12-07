@@ -47,15 +47,7 @@ export const AnalyticsPage: React.FC = () => {
     documents.length > 0 ? Math.round((indexedCount / documents.length) * 100) : 100;
 
   return (
-    <div className="space-y-6">
-      {/* Preview Notice */}
-      <div className="flex flex-wrap items-center justify-between gap-2 rounded-2xl border border-cogniva-border bg-cogniva-card px-4 py-3 text-xs text-cogniva-muted">
-        <span>
-          Showing live workspace counts combined with Phase 1 benchmark preview telemetry.
-        </span>
-        <Badge tone="primary">Phase 1 Preview Telemetry</Badge>
-      </div>
-
+    <div className="space-y-8">
       {/* Metrics Row */}
       <section className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
         <StatCard
@@ -75,7 +67,7 @@ export const AnalyticsPage: React.FC = () => {
         <StatCard
           label="Indexed Readiness"
           value={`${indexingSuccessRate}%`}
-          hint={`${indexedCount} of ${documents.length} workspace docs`}
+          hint={`${indexedCount} of ${documents.length} documents`}
           icon={FileCheck2}
           accent="secondary"
         />
@@ -90,23 +82,28 @@ export const AnalyticsPage: React.FC = () => {
 
       {/* Charts Grid */}
       <section className="grid gap-6 lg:grid-cols-2">
-        <Card className="p-5">
-          <h2 className="text-base font-semibold text-cogniva-text">
-            AI Response Latency (ms)
-          </h2>
-          <p className="mt-0.5 text-xs text-cogniva-muted">
-            7-day retrieval + generation latency preview
-          </p>
-          <div className="mt-4 h-64 w-full">
-            <ResponsiveContainer width="100%" height={256} minWidth={240}>
+        <Card className="p-6">
+          <div className="mb-4 flex items-center justify-between">
+            <div>
+              <h2 className="text-sm font-semibold text-cogniva-text">
+                AI Response Latency (ms)
+              </h2>
+              <p className="mt-0.5 text-xs text-cogniva-muted">
+                7-day retrieval &amp; generation benchmark preview
+              </p>
+            </div>
+            <Badge tone="neutral">Preview</Badge>
+          </div>
+          <div className="h-60 w-full">
+            <ResponsiveContainer width="100%" height={240} minWidth={240}>
               <LineChart data={PREVIEW_ACTIVITY} margin={{ top: 8, right: 12, left: -12, bottom: 0 }}>
-                <CartesianGrid stroke="#25243A" strokeDasharray="3 3" vertical={false} />
+                <CartesianGrid stroke="rgba(255,255,255,0.05)" strokeDasharray="3 3" vertical={false} />
                 <XAxis dataKey="day" stroke="#73708A" fontSize={12} tickLine={false} axisLine={false} />
                 <YAxis stroke="#73708A" fontSize={12} tickLine={false} axisLine={false} />
                 <Tooltip
                   contentStyle={{
                     backgroundColor: '#141421',
-                    borderColor: '#25243A',
+                    borderColor: 'rgba(255,255,255,0.1)',
                     borderRadius: '12px',
                     color: '#F5F3FF',
                     fontSize: '12px',
@@ -117,30 +114,32 @@ export const AnalyticsPage: React.FC = () => {
                   dataKey="avgLatencyMs"
                   stroke="#A78BFA"
                   strokeWidth={2.5}
-                  dot={{ r: 4, fill: '#8955E9' }}
+                  dot={{ r: 3.5, fill: '#8955E9' }}
                 />
               </LineChart>
             </ResponsiveContainer>
           </div>
         </Card>
 
-        <Card className="p-5">
-          <h2 className="text-base font-semibold text-cogniva-text">
-            Documents by File Format
-          </h2>
-          <p className="mt-0.5 text-xs text-cogniva-muted">
-            Current distribution across PDF, DOCX, and TXT
-          </p>
-          <div className="mt-4 h-64 w-full">
-            <ResponsiveContainer width="100%" height={256} minWidth={240}>
+        <Card className="p-6">
+          <div className="mb-4">
+            <h2 className="text-sm font-semibold text-cogniva-text">
+              Documents by File Format
+            </h2>
+            <p className="mt-0.5 text-xs text-cogniva-muted">
+              Current workspace breakdown across PDF, DOCX, and TXT
+            </p>
+          </div>
+          <div className="h-60 w-full">
+            <ResponsiveContainer width="100%" height={240} minWidth={240}>
               <BarChart data={fileTypeBreakdown} margin={{ top: 8, right: 12, left: -18, bottom: 0 }}>
-                <CartesianGrid stroke="#25243A" strokeDasharray="3 3" vertical={false} />
+                <CartesianGrid stroke="rgba(255,255,255,0.05)" strokeDasharray="3 3" vertical={false} />
                 <XAxis dataKey="type" stroke="#73708A" fontSize={12} tickLine={false} axisLine={false} />
                 <YAxis stroke="#73708A" fontSize={12} tickLine={false} axisLine={false} allowDecimals={false} />
                 <Tooltip
                   contentStyle={{
                     backgroundColor: '#141421',
-                    borderColor: '#25243A',
+                    borderColor: 'rgba(255,255,255,0.1)',
                     borderRadius: '12px',
                     color: '#F5F3FF',
                     fontSize: '12px',
@@ -153,22 +152,19 @@ export const AnalyticsPage: React.FC = () => {
         </Card>
       </section>
 
-      {/* Most-Used Collections */}
-      <Card className="p-5">
-        <h2 className="text-base font-semibold text-cogniva-text">
+      {/* Clean Collection Activity Table */}
+      <Card className="p-6">
+        <h2 className="text-sm font-semibold text-cogniva-text">
           Collection Activity Breakdown
         </h2>
-        <p className="mt-0.5 text-xs text-cogniva-muted">
-          Documents and AI threads per collection
-        </p>
-        <div className="mt-4 grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
+        <div className="mt-4 divide-y divide-white/[0.06]">
           {topCollections.map((col) => (
             <div
               key={col.name}
-              className="rounded-xl border border-cogniva-border bg-cogniva-cardAlt/60 p-4"
+              className="flex items-center justify-between py-3 text-sm first:pt-1 last:pb-0"
             >
-              <p className="truncate text-sm font-semibold text-cogniva-text">{col.name}</p>
-              <div className="mt-2 flex items-center justify-between text-xs text-cogniva-muted">
+              <span className="font-medium text-cogniva-text">{col.name}</span>
+              <div className="flex items-center gap-6 text-xs text-cogniva-muted">
                 <span>{col.docs} docs</span>
                 <span>{col.chats} threads</span>
               </div>
