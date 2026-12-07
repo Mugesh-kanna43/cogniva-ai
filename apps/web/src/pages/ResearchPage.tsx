@@ -143,7 +143,7 @@ export const ResearchPage: React.FC = () => {
                   key={doc.id}
                   className={`inline-flex cursor-pointer items-center gap-2 rounded-xl border px-3 py-1.5 text-xs transition ${
                     checked
-                      ? 'border-cogniva-primary bg-indigo-50 text-cogniva-primary dark:bg-cogniva-primary/15 dark:text-cogniva-text'
+                      ? 'border-cogniva-primary bg-cogniva-primary/10 text-cogniva-primary dark:bg-cogniva-primary/20 dark:text-cogniva-text'
                       : 'border-cogniva-border bg-cogniva-cardAlt text-cogniva-muted'
                   }`}
                 >

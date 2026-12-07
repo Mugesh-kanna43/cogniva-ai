@@ -109,3 +109,15 @@
   - `npm test` (`vitest run`): **8 passed / 8 total** (`apps/web/src/App.test.tsx`), including Light/Dark theme toggle verification.
   - `npm run build` (`tsc -b && vite build`): **Passed** (`dist/` built in 14.68s).
 - **Next Step:** Commit & push to GitHub and verify live preview at `http://localhost:5173/`.
+
+---
+
+## Entry 007 — Dark Mode Active Pill Contrast Fix
+- **Date:** 2026-12-07
+- **Phase:** Phase 1 — Web Frontend Polish
+- **Actions Performed:**
+  1. Converted CSS theme variables in `apps/web/src/index.css` to space-separated RGB channels and updated `tailwind.config.js` to `rgb(var(...) / <alpha-value>)` so Tailwind opacity modifiers (`/10`, `/15`, `/20`) compile validly in both Light and Dark mode.
+  2. Replaced residual `bg-indigo-50*` classes across `AppShell.tsx`, `CollectionsPage.tsx`, `DocumentsPage.tsx`, `ResearchPage.tsx`, and `SettingsPage.tsx` with semantic `bg-cogniva-primary/*` tokens.
+- **Tests Executed & Results:**
+  - `npm test` (`vitest run`): **8 passed / 8 total** (`apps/web/src/App.test.tsx`).
+  - `npm run build` (`tsc -b && vite build`): **Passed** (`dist/` built in 18.66s).

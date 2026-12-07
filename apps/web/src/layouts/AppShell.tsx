@@ -88,7 +88,7 @@ export const AppShell: React.FC = () => {
               className={({ isActive }) =>
                 `flex items-center gap-3 rounded-xl px-3 py-2.5 text-[13px] font-medium transition ${
                   isActive
-                    ? 'bg-indigo-50 text-cogniva-primary dark:bg-cogniva-primary/15 dark:text-cogniva-text'
+                    ? 'bg-cogniva-primary/10 text-cogniva-primary dark:bg-cogniva-primary/20 dark:text-cogniva-text'
                     : 'text-cogniva-muted hover:bg-cogniva-cardAlt hover:text-cogniva-text'
                 }`
               }
@@ -110,7 +110,7 @@ export const AppShell: React.FC = () => {
 
       {/* Reference Image 1 Style: Clean AI Copilot Box + Minimal User Row */}
       <div className="space-y-3 pt-4">
-        <div className="rounded-2xl border border-cogniva-border bg-gradient-to-br from-indigo-50/90 to-white p-4 dark:from-cogniva-primary/15 dark:to-cogniva-card">
+        <div className="rounded-2xl border border-cogniva-border bg-gradient-to-br from-cogniva-primary/10 to-cogniva-card p-4 dark:from-cogniva-primary/15 dark:to-cogniva-card">
           <div className="flex items-center gap-2 text-xs font-semibold text-cogniva-text">
             <Sparkles className="h-3.5 w-3.5 text-cogniva-primary dark:text-cogniva-secondary" />
             AI Copilot

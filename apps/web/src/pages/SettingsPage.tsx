@@ -60,7 +60,7 @@ export const SettingsPage: React.FC = () => {
             onClick={() => setTheme('light')}
             className={`flex items-center justify-center gap-2 rounded-xl border px-4 py-3 text-xs font-semibold transition ${
               theme === 'light'
-                ? 'border-cogniva-primary bg-indigo-50 text-cogniva-primary dark:bg-cogniva-primary/15'
+                ? 'border-cogniva-primary bg-cogniva-primary/10 text-cogniva-primary'
                 : 'border-cogniva-border bg-cogniva-cardAlt text-cogniva-muted hover:text-cogniva-text'
             }`}
           >
@@ -73,7 +73,7 @@ export const SettingsPage: React.FC = () => {
             onClick={() => setTheme('dark')}
             className={`flex items-center justify-center gap-2 rounded-xl border px-4 py-3 text-xs font-semibold transition ${
               theme === 'dark'
-                ? 'border-cogniva-primary bg-indigo-50 text-cogniva-primary dark:bg-cogniva-primary/20 dark:text-cogniva-secondary'
+                ? 'border-cogniva-primary bg-cogniva-primary/20 text-cogniva-secondary'
                 : 'border-cogniva-border bg-cogniva-cardAlt text-cogniva-muted hover:text-cogniva-text'
             }`}
           >

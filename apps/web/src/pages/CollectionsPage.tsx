@@ -106,7 +106,7 @@ export const CollectionsPage: React.FC = () => {
                   onClick={() => setSelectedCollection(col)}
                   className={`flex w-full items-center justify-between rounded-xl px-3 py-2.5 text-left transition ${
                     isSelected
-                      ? 'bg-indigo-50 text-cogniva-primary dark:bg-cogniva-primary/15 dark:text-cogniva-text'
+                      ? 'bg-cogniva-primary/10 text-cogniva-primary dark:bg-cogniva-primary/20 dark:text-cogniva-text'
                       : 'text-cogniva-muted hover:bg-cogniva-cardAlt hover:text-cogniva-text'
                   }`}
                 >

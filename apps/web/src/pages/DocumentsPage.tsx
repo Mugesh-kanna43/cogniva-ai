@@ -99,7 +99,7 @@ export const DocumentsPage: React.FC = () => {
       {/* Compact Drag-and-Drop Upload Bar */}
       <Card
         className={`p-4 transition ${
-          isDragging ? 'border-cogniva-primary bg-indigo-50/50 dark:bg-cogniva-primary/10' : ''
+          isDragging ? 'border-cogniva-primary bg-cogniva-primary/10' : ''
         }`}
       >
         <div
@@ -260,7 +260,7 @@ export const DocumentsPage: React.FC = () => {
                     key={doc.id}
                     className={`flex flex-col justify-between gap-3 px-5 py-3.5 transition sm:flex-row sm:items-center ${
                       isSelected
-                        ? 'bg-indigo-50/70 dark:bg-cogniva-primary/10'
+                        ? 'bg-cogniva-primary/10 dark:bg-cogniva-primary/15'
                         : 'hover:bg-cogniva-cardAlt/70'
                     }`}
                   >
