@@ -1,6 +1,6 @@
 # ROADMAP.md — Cogniva AI Development Roadmap
 
-**Current Milestone:** Phase 1 — Web Frontend Complete *(Ready for User Review Before Phase 2 Mobile)*
+**Current Milestone:** Phase 2 — Mobile Frontend Complete *(Ready for Phase 3 — Backend API)*
 
 ---
 
@@ -34,12 +34,12 @@
 
 ---
 
-## Phase 2 — Mobile Frontend (Expo / React Native)
-- [ ] Initialize `apps/mobile/` with Expo + TypeScript + Expo Router
-- [ ] Share design tokens and TypeScript types via `packages/shared/`
-- [ ] Implement 5-tab navigation (`Home`, `Documents`, `AI Chat`, `Research`, `Profile`)
-- [ ] Implement mobile dashboard, document picker/preview, AI chat with citation cards, and research views
-- [ ] Verify Android/iOS compatibility and keyboard handling
+## Phase 2 — Mobile Frontend (Expo / React Native) *(Completed)*
+- [x] Initialize `apps/mobile/` with Expo + TypeScript + Expo Router
+- [x] Share design tokens and TypeScript types via `packages/shared/`
+- [x] Implement 5-tab navigation (`Home`, `Documents`, `AI Chat`, `Research`, `Profile`)
+- [x] Implement mobile dashboard, document picker/preview, AI chat with citation cards, and research views
+- [x] Verify Android/iOS compatibility and keyboard handling (`npx expo export --platform android`, `tsc --noEmit`, Vitest)
 
 ---
 

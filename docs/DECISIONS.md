@@ -38,3 +38,9 @@ This log records every major technical decision, the reasoning behind it, and an
 - **Date:** 2026-12-07
 - **Decision:** Introduce a semantic CSS-variable **Light Mode** (default, `#F5F7FB` canvas + `#FFFFFF` cards + `#4F46E5` primary) alongside **Dark Mode** (`#090914` canvas + `#141421` cards + `#8955E9` primary), and streamline the primary sidebar to 6 essential items (`Dashboard`, `Knowledge Base`, `AI Assistant`, `Collections`, `Research`, `Settings`) modeled after the two approved reference designs.
 - **Reason:** User feedback requested a cleaner, less congested SaaS layout with both Light and Dark mode options and only necessary core features.
+
+## DEC-007: Expo SDK 58 + Expo Router + Shared Light/Dark Palette
+- **Date:** 2026-12-09
+- **Context:** `create-expo-app` scaffolded Expo SDK 58 (`react-native@0.88.1`, `expo-router@58`) which warns about `Node.js >= 22.13.0` on `v20.17.0` while still bundling cleanly (`1223` modules).
+- **Decision:** Use `expo-router/entry` with Metro `watchFolders` pointing to `packages/shared/`, share `getCognivaPalette(theme)` across Web and Mobile, wrap `expo-secure-store` with a web fallback in `services/secureStorage.ts`, and retire unused template files (`App.tsx`, `index.ts`).
+- **Reason:** Keeps Web and Mobile visually consistent, prevents duplicating backend logic in mobile, and preserves native `expo-document-picker` and `expo-secure-store` compatibility across Android and iOS.

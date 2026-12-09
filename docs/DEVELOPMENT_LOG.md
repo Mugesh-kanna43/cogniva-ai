@@ -121,3 +121,23 @@
 - **Tests Executed & Results:**
   - `npm test` (`vitest run`): **8 passed / 8 total** (`apps/web/src/App.test.tsx`).
   - `npm run build` (`tsc -b && vite build`): **Passed** (`dist/` built in 18.66s).
+
+---
+
+## Entry 008 — Phase 2: Mobile Application (Expo / React Native / Expo Router)
+- **Date:** 2026-12-09
+- **Phase:** Phase 2 — Mobile Frontend (Complete)
+- **Actions Performed:**
+  1. Extended `packages/shared/constants/theme.ts` with `COGNIVA_LIGHT_COLORS`, `COGNIVA_DARK_COLORS`, and `getCognivaPalette(mode)` shared across Web and Mobile.
+  2. Scaffolded `apps/mobile/` with Expo SDK 58, Expo Router, TypeScript, `expo-document-picker`, `expo-secure-store`, `react-native-safe-area-context`, `react-native-screens`, and `@expo/vector-icons`.
+  3. Configured `metro.config.js` (`watchFolders` for `packages/shared/`), `app.json` (`scheme: cogniva`, `userInterfaceStyle: automatic`), and retired unused `App.tsx` and `index.ts`.
+  4. Implemented `MobileWorkspaceContext.tsx`, `services/secureStorage.ts`, and `services/ragPreviewHelper.ts`.
+  5. Built 5-tab Expo Router bottom navigation (`Home`, `Documents`, `AI Chat`, `Research`, `Profile`) plus `(auth)/login.tsx` with Light/Dark theming, native document picker & preview modal, expandable source citation cards, `KeyboardAvoidingView`, and Expo Secure Store token status.
+  6. Added unit tests in `apps/mobile/services/ragPreviewHelper.test.ts` and root scripts (`dev:mobile`, `typecheck:mobile`, `test:mobile`) in `package.json`.
+- **Tests & Builds Executed:**
+  - `apps/mobile` `npm run typecheck` (`tsc --noEmit`): **Passed** (0 errors).
+  - `apps/mobile` `npm test` (`vitest run`): **4 passed / 4 total** (`services/ragPreviewHelper.test.ts`).
+  - `apps/mobile` `npx expo export --platform android`: **Passed** (`1223` modules bundled to `2.9MB` Hermes bytecode).
+  - `apps/web` `npm test` (`8 passed`) & `npm run build` (`16.13s`): **Passed**.
+- **Environment Note:** Expo SDK 58 logs a Node.js engine warning on `v20.17.0` (`>=22.13.0` recommended), though TypeScript, Vitest, and Android Metro bundling all succeeded.
+- **Next Step:** Commit and push Phase 2 to GitHub, then verify Python 3.11/3.12 compatibility before initializing FastAPI in **Phase 3 — Backend API**.
