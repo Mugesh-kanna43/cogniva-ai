@@ -141,3 +141,17 @@
   - `apps/web` `npm test` (`8 passed`) & `npm run build` (`16.13s`): **Passed**.
 - **Environment Note:** Expo SDK 58 logs a Node.js engine warning on `v20.17.0` (`>=22.13.0` recommended), though TypeScript, Vitest, and Android Metro bundling all succeeded.
 - **Next Step:** Commit and push Phase 2 to GitHub, then verify Python 3.11/3.12 compatibility before initializing FastAPI in **Phase 3 — Backend API**.
+
+---
+
+## Entry 009 — Phase 3 (Step 1): FastAPI Skeleton, Python Wheel Verification & API Contracts
+- **Date:** 2026-12-09
+- **Phase:** Phase 3 — Backend API Foundation (Step 1)
+- **Actions Performed:**
+  1. Created isolated Python virtual environment `backend/.venv` on Python `3.14.0` and verified prebuilt Windows wheels for `fastapi`, `uvicorn`, `pydantic-settings`, `python-multipart`, `pymupdf`, `python-docx`, `pyjwt`, `bcrypt`, `pytest`, and `httpx`.
+  2. Documented all `/api/v1` REST contracts in `docs/API_CONTRACTS.md` prior to frontend integration.
+  3. Initialized `backend/app/` (`main.py`, `core/config.py`, `schemas/health.py`, `api/v1/health.py`, `api/v1/router.py`), `backend/requirements.txt`, `backend/pytest.ini`, and `backend/tests/test_health.py`.
+- **Tests & Live Checks Executed:**
+  - `backend/.venv/Scripts/python.exe -m pytest -v`: **3 passed / 3 total** (`test_root_endpoint`, `test_health_endpoint`, `test_openapi_docs_available`).
+  - Live Uvicorn probe (`GET http://127.0.0.1:8000/api/v1/health`): **200 OK** returning `"status": "ok"`.
+- **Next Step:** Phase 3 — Step 2: Implement JWT authentication (`/api/v1/auth/register`, `/login`, `/me`), rate limiting, and Pytest auth tests.
