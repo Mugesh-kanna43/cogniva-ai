@@ -155,3 +155,18 @@
   - `backend/.venv/Scripts/python.exe -m pytest -v`: **3 passed / 3 total** (`test_root_endpoint`, `test_health_endpoint`, `test_openapi_docs_available`).
   - Live Uvicorn probe (`GET http://127.0.0.1:8000/api/v1/health`): **200 OK** returning `"status": "ok"`.
 - **Next Step:** Phase 3 — Step 2: Implement JWT authentication (`/api/v1/auth/register`, `/login`, `/me`), rate limiting, and Pytest auth tests.
+
+---
+
+## Entry 010 — Phase 3 (Step 2): JWT Authentication, Password Hashing & Rate Limiting
+- **Date:** 2026-12-09
+- **Phase:** Phase 3 — Backend API Foundation (Step 2)
+- **Actions Performed:**
+  1. Implemented `bcrypt` password hashing and `PyJWT` HS256 token creation/verification in `backend/app/core/security.py`.
+  2. Built sliding-window `RateLimiter` dependency (`backend/app/core/rate_limit.py`) returning HTTP `429` with `Retry-After` headers.
+  3. Added auth schemas (`backend/app/schemas/auth.py`), repository-ready `InMemoryUserStore` (`backend/app/services/auth_store.py`), Bearer auth dependency `get_current_user` (`backend/app/api/deps.py`), and `/api/v1/auth/{register,login,me}` endpoints (`backend/app/api/v1/auth.py`).
+  4. Added safe global exception handling in `backend/app/main.py`.
+  5. Added Pytest coverage in `backend/tests/test_auth.py`.
+- **Tests Executed & Results:**
+  - `backend/.venv/Scripts/python.exe -m pytest -v`: **8 passed / 8 total** (`5` auth + rate-limit tests, `3` health + OpenAPI tests).
+- **Next Step:** Phase 3 — Step 3: Implement document upload validation, safe local storage, text extraction (`PyMuPDF`, `python-docx`, `txt`), and document endpoint tests.

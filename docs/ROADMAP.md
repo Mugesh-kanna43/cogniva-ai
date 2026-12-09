@@ -1,6 +1,6 @@
 # ROADMAP.md — Cogniva AI Development Roadmap
 
-**Current Milestone:** Phase 3 — Backend API Foundation *(Step 1 Complete: Health & OpenAPI Contracts)*
+**Current Milestone:** Phase 3 — Backend API Foundation *(Step 2 Complete: JWT Auth & Rate Limiting)*
 
 ---
 
@@ -47,9 +47,9 @@
 - [x] Verify Python environment & wheel compatibility (`backend/.venv` on Python 3.14.0 — all FastAPI, PyMuPDF, python-docx, PyJWT, bcrypt, Pytest wheels installed cleanly)
 - [x] Initialize `backend/` with FastAPI, Pydantic v2, Uvicorn, and `/api/v1/health`
 - [x] Document OpenAPI contracts before frontend integration (`docs/API_CONTRACTS.md`)
-- [ ] Implement JWT authentication (`/api/v1/auth/register`, `/login`, `/me`)
+- [x] Implement JWT authentication (`/api/v1/auth/register`, `/login`, `/me`)
 - [ ] Implement document upload validation, safe local storage, and text extraction (`PyMuPDF`, `python-docx`, `txt`)
-- [ ] Implement rate limiting, CORS, error handling, and Pytest endpoint tests
+- [x] Implement rate limiting, CORS, error handling, and Pytest endpoint tests *(auth & health complete; document upload next)*
 
 ---
 
