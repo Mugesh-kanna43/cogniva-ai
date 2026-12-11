@@ -170,3 +170,18 @@
 - **Tests Executed & Results:**
   - `backend/.venv/Scripts/python.exe -m pytest -v`: **8 passed / 8 total** (`5` auth + rate-limit tests, `3` health + OpenAPI tests).
 - **Next Step:** Phase 3 — Step 3: Implement document upload validation, safe local storage, text extraction (`PyMuPDF`, `python-docx`, `txt`), and document endpoint tests.
+
+---
+
+## Entry 011 — Phase 3 (Step 3): Document Upload, Safe Storage & PDF/DOCX/TXT Extraction
+- **Date:** 2026-12-11
+- **Phase:** Phase 3 — Backend API Foundation (Complete)
+- **Actions Performed:**
+  1. Added document schemas (`backend/app/schemas/documents.py`).
+  2. Implemented page-preserving text extraction (`backend/app/services/document_extractor.py`) using `pymupdf` (PDF), `python-docx` (DOCX), and normalized UTF-8 (TXT).
+  3. Implemented safe upload validation, filename sanitization, 25 MB limit, user-scoped `storage/<user_id>/<doc_id>/` storage, and strict per-user isolation in `backend/app/services/document_store.py`.
+  4. Added `/api/v1/documents/{upload, "", {id}}` routes in `backend/app/api/v1/documents.py` and wired them into `backend/app/api/v1/router.py`.
+  5. Added end-to-end document upload, extraction, validation, multi-user isolation, and deletion tests in `backend/tests/test_documents.py`.
+- **Tests Executed & Results:**
+  - `backend/.venv/Scripts/python.exe -m pytest -v`: **11 passed / 11 total** (`3` health, `5` auth, `3` documents).
+- **Next Step:** Review Phase 3 endpoints in Swagger UI, then start **Phase 4 — PostgreSQL Database & Persistence** (SQLAlchemy models + Alembic migrations for the 12 core tables).
