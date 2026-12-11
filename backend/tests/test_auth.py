@@ -1,17 +1,8 @@
-import pytest
 from fastapi.testclient import TestClient
 
-from app.core.rate_limit import reset_rate_limits
 from app.main import app
-from app.services.auth_store import user_store
 
 client = TestClient(app)
-
-
-@pytest.fixture(autouse=True)
-def clean_auth_state() -> None:
-    user_store.clear()
-    reset_rate_limits()
 
 
 def test_register_and_duplicate_email_conflict() -> None:

@@ -24,6 +24,8 @@ venv/
 # Uploaded Documents & Local Storage
 storage/*
 !storage/.gitkeep
+*.db
+*.sqlite3
 
 # Logs & OS Files
 *.log

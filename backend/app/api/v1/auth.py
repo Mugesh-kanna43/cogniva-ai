@@ -1,22 +1,25 @@
 from fastapi import APIRouter, Depends, status
+from sqlalchemy.orm import Session
 
 from app.api.deps import get_current_user
 from app.core.rate_limit import RateLimiter
 from app.core.security import create_access_token
+from app.database.session import get_db
+from app.models.user import User
 from app.schemas.auth import (
     TokenResponse,
     UserLoginRequest,
     UserRegisterRequest,
     UserResponse,
 )
-from app.services.auth_store import UserRecord, user_store
+from app.services.auth_store import authenticate_user, create_user
 
 router = APIRouter(prefix="/auth", tags=["auth"])
 
 auth_rate_limit = RateLimiter(max_requests=20, window_seconds=60, scope="auth")
 
 
-def _to_user_response(user: UserRecord) -> UserResponse:
+def _to_user_response(user: User) -> UserResponse:
     return UserResponse(
         id=user.id,
         full_name=user.full_name,
@@ -32,8 +35,12 @@ def _to_user_response(user: UserRecord) -> UserResponse:
     dependencies=[Depends(auth_rate_limit)],
     summary="Register a new user account",
 )
-def register(payload: UserRegisterRequest) -> UserResponse:
-    user = user_store.create_user(
+def register(
+    payload: UserRegisterRequest,
+    db: Session = Depends(get_db),
+) -> UserResponse:
+    user = create_user(
+        db=db,
         full_name=payload.full_name,
         email=payload.email,
         password=payload.password,
@@ -47,8 +54,11 @@ def register(payload: UserRegisterRequest) -> UserResponse:
     dependencies=[Depends(auth_rate_limit)],
     summary="Authenticate and issue JWT access token",
 )
-def login(payload: UserLoginRequest) -> TokenResponse:
-    user = user_store.authenticate(email=payload.email, password=payload.password)
+def login(
+    payload: UserLoginRequest,
+    db: Session = Depends(get_db),
+) -> TokenResponse:
+    user = authenticate_user(db=db, email=payload.email, password=payload.password)
     token, expires_in = create_access_token(subject=str(user.id), email=user.email)
     return TokenResponse(
         access_token=token,
@@ -62,5 +72,5 @@ def login(payload: UserLoginRequest) -> TokenResponse:
     response_model=UserResponse,
     summary="Return the authenticated user's profile",
 )
-def get_me(current_user: UserRecord = Depends(get_current_user)) -> UserResponse:
+def get_me(current_user: User = Depends(get_current_user)) -> UserResponse:
     return _to_user_response(current_user)

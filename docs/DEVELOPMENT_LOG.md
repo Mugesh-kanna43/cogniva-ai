@@ -185,3 +185,19 @@
 - **Tests Executed & Results:**
   - `backend/.venv/Scripts/python.exe -m pytest -v`: **11 passed / 11 total** (`3` health, `5` auth, `3` documents).
 - **Next Step:** Review Phase 3 endpoints in Swagger UI, then start **Phase 4 — PostgreSQL Database & Persistence** (SQLAlchemy models + Alembic migrations for the 12 core tables).
+
+---
+
+## Entry 012 — Phase 4: SQLAlchemy 12-Table Schema, Alembic Migrations & DB Persistence
+- **Date:** 2026-12-11
+- **Phase:** Phase 4 — PostgreSQL Database & Persistence
+- **Actions Performed:**
+  1. Verified Docker & PostgreSQL were not yet installed on `PATH`; added `docker-compose.yml` (`postgres:16-alpine`) and installed `sqlalchemy`, `alembic`, and `psycopg[binary]` in `backend/.venv`.
+  2. Added `DATABASE_URL` config (`backend/app/core/config.py`) and SQLAlchemy session/engine management (`backend/app/database/session.py`).
+  3. Created all 12 ORM models in `backend/app/models/` (`users`, `documents`, `collections`, `collection_documents`, `document_chunks`, `conversations`, `messages`, `citations`, `research_reports`, `feedback`, `model_versions`, `audit_logs`) with UUID keys, foreign keys, unique constraints, and indexes.
+  4. Initialized Alembic (`backend/alembic/env.py`) and generated + applied initial migration `c4664d190559_initial_12_tables.py`.
+  5. Replaced in-memory stores with SQLAlchemy persistence + `AuditLog` tracking in `auth_store.py`, `document_store.py`, `deps.py`, `auth.py`, `documents.py`, `health.py`, and `main.py`.
+- **Tests Executed & Results:**
+  - `alembic upgrade head`: **Passed** (`c4664d190559`).
+  - `backend/.venv/Scripts/python.exe -m pytest -v`: **13 passed / 13 total** (`test_health.py`, `test_auth.py`, `test_documents.py`, `test_database_persistence.py`).
+- **Next Step:** Start **Phase 5 — Document Intelligence & Vector Store** (verify ML/embedding wheels, build `ai_engine/` chunking & embeddings, and configure Qdrant).

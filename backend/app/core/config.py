@@ -26,6 +26,9 @@ class Settings(BaseSettings):
 
     MAX_UPLOAD_MB: int = 25
     STORAGE_DIR: str = str(Path(__file__).resolve().parents[3] / "storage")
+    DATABASE_URL: str = (
+        f"sqlite:///{(Path(__file__).resolve().parents[2] / 'cogniva_local.db').as_posix()}"
+    )
 
     model_config = SettingsConfigDict(
         env_file=".env",

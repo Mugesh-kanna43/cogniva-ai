@@ -2,17 +2,21 @@ from uuid import UUID
 
 from fastapi import Depends, HTTPException, status
 from fastapi.security import HTTPAuthorizationCredentials, HTTPBearer
+from sqlalchemy.orm import Session
 
 from app.core.security import decode_access_token
-from app.services.auth_store import UserRecord, user_store
+from app.database.session import get_db
+from app.models.user import User
+from app.services.auth_store import get_user_by_id
 
 bearer_scheme = HTTPBearer(auto_error=False)
 
 
 def get_current_user(
     credentials: HTTPAuthorizationCredentials | None = Depends(bearer_scheme),
-) -> UserRecord:
-    """Validate Bearer JWT and return the currently authenticated user."""
+    db: Session = Depends(get_db),
+) -> User:
+    """Validate Bearer JWT and load the authenticated User from the database."""
     if credentials is None or credentials.scheme.lower() != "bearer":
         raise HTTPException(
             status_code=status.HTTP_401_UNAUTHORIZED,
@@ -30,8 +34,8 @@ def get_current_user(
             headers={"WWW-Authenticate": "Bearer"},
         ) from exc
 
-    user = user_store.get_by_id(user_id)
-    if user is None:
+    user = get_user_by_id(db, user_id)
+    if user is None or not user.is_active:
         raise HTTPException(
             status_code=status.HTTP_401_UNAUTHORIZED,
             detail="User account no longer exists.",

@@ -1,6 +1,6 @@
 # ROADMAP.md — Cogniva AI Development Roadmap
 
-**Current Milestone:** Phase 3 — Backend API Foundation Complete *(Ready for Phase 4 — PostgreSQL Database)*
+**Current Milestone:** Phase 4 — Database & Persistence Complete *(Ready for Phase 5 — Document Intelligence & Vector Store)*
 
 ---
 
@@ -53,11 +53,11 @@
 
 ---
 
-## Phase 4 — PostgreSQL Database & Persistence
-- [ ] Start PostgreSQL (Docker or local service) and configure SQLAlchemy + Alembic
-- [ ] Create all 12 core tables (`users`, `documents`, `collections`, `collection_documents`, `document_chunks`, `conversations`, `messages`, `citations`, `research_reports`, `feedback`, `model_versions`, `audit_logs`)
-- [ ] Add UUID primary keys, foreign keys, indexes, and strict per-user ownership checks
-- [ ] Run initial Alembic migrations and persistence tests
+## Phase 4 — PostgreSQL Database & Persistence *(Completed)*
+- [x] Configure SQLAlchemy 2.0 + `psycopg[binary]` + Alembic (`docker-compose.yml` added for PostgreSQL 16; local SQLite fallback active until Docker/PostgreSQL is started)
+- [x] Create all 12 core tables (`users`, `documents`, `collections`, `collection_documents`, `document_chunks`, `conversations`, `messages`, `citations`, `research_reports`, `feedback`, `model_versions`, `audit_logs`)
+- [x] Add UUID primary keys, foreign keys, indexes, and strict per-user ownership checks
+- [x] Run initial Alembic migration (`c4664d190559_initial_12_tables.py`) and persistence Pytest tests (`13 passed`)
 
 ---
 

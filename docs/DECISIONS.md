@@ -44,3 +44,9 @@ This log records every major technical decision, the reasoning behind it, and an
 - **Context:** `create-expo-app` scaffolded Expo SDK 58 (`react-native@0.88.1`, `expo-router@58`) which warns about `Node.js >= 22.13.0` on `v20.17.0` while still bundling cleanly (`1223` modules).
 - **Decision:** Use `expo-router/entry` with Metro `watchFolders` pointing to `packages/shared/`, share `getCognivaPalette(theme)` across Web and Mobile, wrap `expo-secure-store` with a web fallback in `services/secureStorage.ts`, and retire unused template files (`App.tsx`, `index.ts`).
 - **Reason:** Keeps Web and Mobile visually consistent, prevents duplicating backend logic in mobile, and preserves native `expo-document-picker` and `expo-secure-store` compatibility across Android and iOS.
+
+## DEC-008: Dialect-Agnostic SQLAlchemy 2.0 Models + Local SQLite Fallback Until PostgreSQL Is Started
+- **Date:** 2026-12-11
+- **Context:** Neither Docker Desktop nor PostgreSQL (`psql`) was detected on the host machine during Phase 4 setup.
+- **Decision:** Build all 12 ORM models using SQLAlchemy 2.0 `Uuid(as_uuid=True)` and standard types, add `docker-compose.yml` for PostgreSQL 16, and default `DATABASE_URL` to local `backend/cogniva_local.db` when PostgreSQL is not yet configured in `.env`.
+- **Reason:** Allows immediate end-to-end API persistence, Alembic migration generation (`c4664d190559`), and automated Pytest verification today, while switching cleanly to PostgreSQL via `DATABASE_URL=postgresql+psycopg://...` + `alembic upgrade head` with zero model changes.

@@ -19,6 +19,7 @@ def test_health_endpoint() -> None:
     payload = response.json()
     assert payload["status"] == "ok"
     assert payload["components"]["api"] == "ready"
+    assert payload["components"]["database"].startswith("connected")
     assert "timestamp" in payload
 
 
@@ -27,3 +28,5 @@ def test_openapi_docs_available() -> None:
     assert response.status_code == 200
     schema = response.json()
     assert "/api/v1/health" in schema["paths"]
+    assert "/api/v1/auth/login" in schema["paths"]
+    assert "/api/v1/documents/upload" in schema["paths"]
